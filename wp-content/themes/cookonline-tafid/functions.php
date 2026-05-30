@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.5.2');
+define('COOKONLINE_TAFID_VERSION', '1.5.3');
 
 add_filter('pre_option_blogname', function () {
     return 'CookOnline by Tafid';
