@@ -1,5 +1,6 @@
 <?php
 get_header();
+$cart_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout') : cookonline_tafid_signup_url('checkout');
 ?>
 <main class="site-main" id="siteMain" data-cook-page="cart">
     <section class="page-section">
@@ -24,7 +25,7 @@ get_header();
                     <div class="summary-card" id="cartSummaryCard" data-cart-summary></div>
                     <div class="button-row">
                         <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>"><?php esc_html_e('Continue shopping', 'cookonline-tafid'); ?></a>
-                        <a class="button button-primary" href="<?php echo esc_url(cookonline_tafid_page_url('checkout')); ?>"><?php esc_html_e('Checkout', 'cookonline-tafid'); ?></a>
+                        <a class="button button-primary" href="<?php echo esc_url($cart_checkout_url); ?>"><?php esc_html_e('Checkout', 'cookonline-tafid'); ?></a>
                     </div>
                 </aside>
             </div>

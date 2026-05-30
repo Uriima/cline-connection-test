@@ -1140,3 +1140,1239 @@ a {
     padding: 1.1rem;
   }
 }
+
+/* Buy Ingredients from Local Market */
+.market-shop-page {
+  background:
+    radial-gradient(circle at top right, rgba(254, 215, 170, 0.34), transparent 36rem),
+    #fff;
+}
+
+.market-location-panel,
+.shopping-topbar,
+.coming-soon-card {
+  display: grid;
+  gap: 1.25rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--cook-shadow);
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  margin-bottom: 1.25rem;
+}
+
+.market-location-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+  align-items: center;
+}
+
+.market-location-panel h2,
+.coming-soon-card h2 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.market-location-panel p:not(.eyebrow),
+.coming-soon-card p:not(.eyebrow) {
+  margin: 0.55rem 0 0;
+  color: var(--cook-muted);
+}
+
+.location-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.location-pill {
+  min-height: 96px;
+  border: 1px solid var(--cook-border);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--cook-text);
+  display: grid;
+  place-items: center;
+  gap: 0.28rem;
+  padding: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.location-pill span {
+  color: var(--cook-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.location-pill:hover,
+.location-pill:focus-visible,
+.location-pill.is-active {
+  border-color: var(--cook-primary);
+  background: var(--cook-soft);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.shopping-topbar {
+  position: sticky;
+  top: 96px;
+  z-index: 20;
+  grid-template-columns: minmax(240px, 1fr) minmax(150px, 0.34fr) minmax(170px, 0.42fr) auto auto;
+  align-items: end;
+}
+
+.shopping-search input {
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid var(--cook-border);
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  background: #fff;
+}
+
+.shopping-cart-button {
+  min-height: 52px;
+  border-color: var(--cook-primary);
+  color: var(--cook-primary-dark);
+}
+
+.shopping-cart-button strong {
+  color: var(--cook-text);
+}
+
+.page-grid--market {
+  grid-template-columns: minmax(260px, 0.32fr) minmax(0, 1fr);
+  margin-top: 1.25rem;
+}
+
+.market-sidebar,
+.market-products-card {
+  box-shadow: none;
+}
+
+.market-grid--stacked {
+  grid-template-columns: 1fr;
+}
+
+.market-card {
+  border: 1px solid var(--cook-border);
+  border-radius: 22px;
+  background: #fff;
+  padding: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.market-card h3 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.market-card p {
+  color: var(--cook-muted);
+  margin: 0.35rem 0 0;
+}
+
+.market-card__body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.category-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.category-scroll .tab {
+  white-space: nowrap;
+}
+
+.market-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.market-product-card {
+  border: 1px solid var(--cook-border);
+  box-shadow: none;
+  padding: 0;
+  overflow: hidden;
+  min-height: 100%;
+}
+
+.market-product-card.is-out {
+  opacity: 0.72;
+}
+
+.product-card__image {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, rgba(255, 243, 232, 0.9), rgba(255, 255, 255, 1));
+  border-bottom: 1px solid var(--cook-border);
+  overflow: hidden;
+}
+
+.product-card__image img,
+.product-image-placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.product-card__image img {
+  object-fit: cover;
+}
+
+.product-image-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--cook-primary-dark);
+  font-size: 2rem;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+}
+
+.product-card__body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+}
+
+.product-card__body h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.product-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.product-price strong {
+  color: var(--cook-primary-dark);
+  font-size: 1.08rem;
+}
+
+.product-price span {
+  color: var(--cook-muted);
+  text-decoration: line-through;
+  font-size: 0.9rem;
+}
+
+.product-stepper {
+  justify-content: center;
+  min-height: 52px;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 999px;
+  background: var(--cook-soft);
+}
+
+.status-pill--muted {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+
+.coming-soon-card {
+  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1fr);
+  align-items: center;
+  overflow: hidden;
+}
+
+.coming-soon-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.coming-soon-media-card {
+  min-height: 280px;
+  border-radius: 26px;
+  border: 1px solid var(--cook-primary-border);
+  overflow: hidden;
+  background: #fff;
+}
+
+.coming-soon-media,
+.coming-soon-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.coming-soon-media {
+  object-fit: cover;
+}
+
+.coming-soon-placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.22), transparent 9rem),
+    linear-gradient(135deg, #fff, var(--cook-soft));
+  color: var(--cook-primary-dark);
+}
+
+.coming-soon-placeholder span,
+.coming-soon-placeholder small {
+  color: var(--cook-muted);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.coming-soon-placeholder strong {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+}
+
+.market-cart-row {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 1120px) {
+  .shopping-topbar,
+  .market-location-panel,
+  .coming-soon-card,
+  .page-grid--market {
+    grid-template-columns: 1fr;
+  }
+
+  .shopping-topbar {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .location-pill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-card__body {
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .market-product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ocado-inspired CookOnline market storefront rebuild */
+.market-store-page {
+  padding: clamp(1.25rem, 3vw, 2.4rem) 0 clamp(2rem, 4vw, 4rem);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(249, 115, 22, 0.12), transparent 30rem),
+    linear-gradient(180deg, #fff, rgba(255, 243, 232, 0.34));
+  overflow-x: clip;
+}
+
+.market-select-screen,
+.market-storefront {
+  display: grid;
+  gap: 1rem;
+}
+
+.market-select-screen[hidden],
+.market-storefront[hidden],
+.market-picker-panel[hidden],
+.market-coming-soon[hidden] {
+  display: none !important;
+}
+
+.market-select-hero {
+  width: min(100%, 820px);
+  padding: clamp(1rem, 2.4vw, 1.45rem);
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--cook-shadow-soft);
+}
+
+.market-select-hero h1,
+.market-section-heading h2,
+.market-storefront-header h1,
+.trolley-panel-header h2 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.market-select-hero h1 {
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+}
+
+.market-select-hero p:not(.eyebrow),
+.market-section-heading p,
+.market-choice-card p,
+.market-shop-card p {
+  color: var(--cook-muted);
+  margin: 0.55rem 0 0;
+}
+
+.market-location-cards,
+.market-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.market-choice-card,
+.market-shop-card,
+.grocery-utility-row,
+.market-storefront-header,
+.grocery-trolley-panel,
+.grocery-products-column,
+.market-picker-panel {
+  border: 1px solid var(--cook-border);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 16px 44px rgba(31, 31, 31, 0.07);
+}
+
+.market-choice-card,
+.market-shop-card {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  padding: clamp(1rem, 2vw, 1.25rem);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.market-choice-card.is-active,
+.market-choice-card:hover,
+.market-shop-card:hover {
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08), 0 16px 44px rgba(31, 31, 31, 0.07);
+  transform: translateY(-2px);
+}
+
+.market-choice-card h2,
+.market-shop-card h3 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  line-height: 1.08;
+}
+
+.market-picker-panel {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+}
+
+.market-shop-card__top,
+.grocery-utility-row,
+.product-card__badges,
+.product-buy-row,
+.trolley-panel-header,
+.trolley-line,
+.market-mobile-trolley {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.market-shop-card__top,
+.product-card__badges,
+.trolley-panel-header,
+.trolley-line {
+  justify-content: space-between;
+}
+
+.grocery-utility-row {
+  position: sticky;
+  top: 92px;
+  z-index: 30;
+  flex-wrap: wrap;
+  padding: 0.85rem;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(16px);
+}
+
+.storefront-badge {
+  flex: 1 1 280px;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-radius: 999px;
+  background: var(--cook-soft);
+  color: var(--cook-primary-dark);
+  border: 1px solid var(--cook-primary-border);
+  font-weight: 900;
+}
+
+.grocery-cart-summary {
+  border-color: var(--cook-primary);
+  background: var(--cook-primary);
+  color: #fff;
+}
+
+.grocery-cart-summary strong {
+  color: #fff;
+}
+
+.grocery-offer-strip,
+.grocery-category-tabs {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.25rem 0 0.55rem;
+  scrollbar-width: thin;
+}
+
+.grocery-offer-chip,
+.grocery-category-tabs .tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.grocery-offer-chip {
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--cook-primary-border);
+  background: #fff7ed;
+  color: var(--cook-primary-dark);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.market-storefront-header {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+}
+
+.grocery-search input {
+  width: 100%;
+  min-height: 62px;
+  border-radius: 999px;
+  border: 2px solid var(--cook-primary-border);
+  background: #fff;
+  padding: 0 1.25rem;
+  font-weight: 700;
+}
+
+.grocery-search input:focus {
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.12);
+  outline: none;
+}
+
+.grocery-store-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.32fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.grocery-products-column,
+.grocery-trolley-panel {
+  padding: clamp(1rem, 2vw, 1.25rem);
+}
+
+.grocery-shelf-heading {
+  margin-bottom: 1rem;
+  font-weight: 900;
+  color: var(--cook-text);
+}
+
+.market-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.market-product-card {
+  display: grid;
+  border: 1px solid var(--cook-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: none;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.market-product-card.is-added {
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08);
+}
+
+.product-card__badges {
+  align-items: flex-start;
+}
+
+.product-buy-row {
+  align-items: stretch;
+}
+
+.product-buy-row .button {
+  min-height: 46px;
+  padding-inline: 1rem;
+}
+
+.product-stepper {
+  min-height: 46px;
+  padding: 0.25rem;
+}
+
+.product-stepper .small-button:disabled,
+.product-buy-row .button:disabled,
+.product-stepper .small-button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+
+.grocery-trolley-panel {
+  position: sticky;
+  top: 178px;
+  display: grid;
+  gap: 1rem;
+}
+
+.trolley-items {
+  display: grid;
+  gap: 0.7rem;
+  max-height: 45vh;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.trolley-line {
+  align-items: flex-start;
+  padding: 0.8rem;
+  border: 1px solid var(--cook-border);
+  border-radius: 16px;
+  background: #fffaf5;
+}
+
+.trolley-line > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.trolley-line span {
+  color: var(--cook-muted);
+  font-size: 0.9rem;
+}
+
+.trolley-summary {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 18px;
+  background: var(--cook-soft);
+}
+
+.trolley-actions {
+  margin-top: 0;
+}
+
+.trolley-actions .button {
+  flex: 1 1 120px;
+}
+
+.market-mobile-trolley {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 45;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: 22px;
+  background: var(--cook-primary);
+  color: #fff;
+  box-shadow: 0 18px 38px rgba(194, 65, 12, 0.28);
+  font-weight: 900;
+}
+
+.market-mobile-trolley[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 1040px) {
+  .market-location-cards,
+  .market-picker-grid,
+  .market-storefront-header,
+  .grocery-store-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grocery-utility-row,
+  .grocery-trolley-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .market-store-page {
+    padding-top: 0.75rem;
+  }
+
+  .market-select-hero,
+  .market-choice-card,
+  .market-shop-card,
+  .market-picker-panel,
+  .market-storefront-header,
+  .grocery-products-column,
+  .grocery-trolley-panel,
+  .grocery-utility-row {
+    border-radius: 20px;
+  }
+
+  .market-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-buy-row {
+    flex-direction: column;
+  }
+
+  .product-stepper {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .market-product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Signup-style location selector and enhanced grocery merchandising */
+.market-location-screen {
+  min-height: min(720px, calc(100vh - 160px));
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem) 0;
+}
+
+.market-location-screen[hidden] {
+  display: none !important;
+}
+
+.market-location-card {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 24px 64px rgba(31, 31, 31, 0.1);
+  text-align: left;
+}
+
+.market-location-card h1 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.market-location-card p:not(.eyebrow) {
+  margin: 0;
+  color: var(--cook-muted);
+}
+
+.market-location-field select {
+  min-height: 58px;
+  font-weight: 800;
+}
+
+.market-location-message:not(:empty) {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 16px;
+  background: var(--cook-soft);
+  color: var(--cook-primary-dark);
+  font-weight: 800;
+}
+
+.grocery-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+}
+
+.grocery-filter-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.grocery-filter-controls .field {
+  min-width: 190px;
+}
+
+.product-description {
+  min-height: 3.2em;
+  margin: 0;
+  color: var(--cook-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.product-rating {
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.product-rating span {
+  color: var(--cook-muted);
+  margin-left: 0.25rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.market-shop-card.is-active {
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08), 0 16px 44px rgba(31, 31, 31, 0.07);
+}
+
+@media (max-width: 1040px) {
+  .grocery-controls-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .market-location-screen {
+    min-height: auto;
+    padding-top: 1rem;
+  }
+
+  .grocery-filter-controls,
+  .grocery-filter-controls .field {
+    width: 100%;
+  }
+}
+
+/* Final market routing polish */
+.market-store-page .button,
+.market-store-page .cart-link,
+.market-mobile-trolley a {
+  min-height: 46px;
+  font-weight: 800;
+}
+
+.market-shop-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.market-shop-card .button {
+  margin-top: auto;
+}
+
+.grocery-category-tabs {
+  border-bottom: 1px solid var(--cook-border);
+}
+
+.grocery-category-tabs .tab.is-active {
+  border-color: var(--cook-primary);
+  background: var(--cook-soft);
+  color: var(--cook-primary-dark);
+}
+
+.market-product-card {
+  grid-template-rows: auto 1fr;
+}
+
+.product-card__body {
+  align-content: start;
+}
+
+.product-card__body .button,
+.product-stepper {
+  margin-top: auto;
+  width: 100%;
+}
+
+.market-mobile-trolley {
+  display: flex;
+}
+
+.market-mobile-trolley a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.8rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cook-primary-dark);
+  white-space: nowrap;
+}
+
+.market-mobile-trolley__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .grocery-utility-row .button,
+  .grocery-utility-row .cart-link,
+  .storefront-badge {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .market-mobile-trolley {
+    gap: 0.5rem;
+  }
+}
+
+/* Ocado-level marketplace UX polish, CookOnline-branded */
+.market-picker-grid {
+  align-items: stretch;
+}
+
+.market-shop-card {
+  height: 100%;
+  min-height: 230px;
+  grid-template-rows: auto auto minmax(3.4em, 1fr) auto;
+}
+
+.market-shop-card p {
+  display: -webkit-box;
+  min-height: 2.9em;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.market-shop-card .button {
+  min-height: 48px;
+  width: 100%;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.market-back-link {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cook-primary-dark);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.market-back-link:hover,
+.market-back-link:focus-visible {
+  color: var(--cook-primary);
+  text-decoration: underline;
+  outline: none;
+}
+
+.grocery-utility-row {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) auto auto auto auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border-radius: 22px;
+}
+
+.grocery-utility-row .grocery-search {
+  min-width: 0;
+}
+
+.storefront-chip {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.95rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 999px;
+  background: var(--cook-soft);
+  color: var(--cook-primary-dark);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.button-slim,
+.grocery-cart-summary {
+  min-height: 46px;
+  padding-inline: 0.95rem;
+  white-space: nowrap;
+}
+
+.grocery-search input {
+  min-height: 52px;
+  border-width: 1px;
+  font-size: 1rem;
+}
+
+.market-storefront > .grocery-category-tabs {
+  margin: -0.2rem 0 0.15rem;
+  padding: 0.15rem 0.1rem 0.65rem;
+  border-bottom: 1px solid var(--cook-border);
+}
+
+.grocery-category-tabs .tab {
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+}
+
+.market-storefront-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.15rem 0 0.35rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.market-storefront-header h1 {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+}
+
+.market-storefront-header .summary-muted {
+  margin-top: 0.2rem;
+  font-weight: 800;
+}
+
+.grocery-filter-controls {
+  align-items: end;
+  justify-content: flex-end;
+}
+
+.grocery-filter-controls .field {
+  min-width: 165px;
+}
+
+.grocery-filter-controls select {
+  min-height: 44px;
+  border-radius: 14px;
+}
+
+.grocery-offer-strip {
+  padding: 0 0 0.65rem;
+}
+
+.grocery-offer-chip {
+  min-height: 38px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.grocery-store-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 0.24fr);
+  gap: 0.9rem;
+}
+
+.grocery-products-column {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.grocery-shelf-heading {
+  margin: 0 0 0.7rem;
+  font-size: 0.98rem;
+}
+
+.market-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 0.8rem;
+}
+
+.market-product-card {
+  min-height: 100%;
+  grid-template-rows: 128px 1fr;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(31, 31, 31, 0.055);
+}
+
+.product-card__image {
+  aspect-ratio: auto;
+  height: 128px;
+}
+
+.product-card__body {
+  grid-template-rows: auto minmax(2.55em, auto) auto auto;
+  gap: 0.5rem;
+  padding: 0.8rem;
+}
+
+.product-card__body .pill-tag {
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-card__body h3 {
+  display: -webkit-box;
+  min-height: 2.55em;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 0.95rem;
+  line-height: 1.28;
+}
+
+.product-card__body .summary-muted {
+  min-height: 1.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.84rem;
+}
+
+.product-price strong {
+  font-size: 1.02rem;
+}
+
+.product-card__body .button,
+.product-stepper {
+  min-height: 44px;
+  border-radius: 999px;
+}
+
+.product-stepper {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.product-stepper .small-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.product-stepper span {
+  text-align: center;
+  font-weight: 900;
+}
+
+.grocery-trolley-panel {
+  top: 168px;
+  border-radius: 22px;
+}
+
+.trolley-actions[hidden],
+.market-mobile-trolley[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 1320px) {
+  .market-product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  }
+}
+
+@media (max-width: 1040px) {
+  .grocery-utility-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .grocery-utility-row .grocery-search,
+  .grocery-cart-summary {
+    grid-column: 1 / -1;
+  }
+
+  .market-storefront-header {
+    grid-template-columns: 1fr;
+  }
+
+  .grocery-filter-controls {
+    justify-content: stretch;
+  }
+}
+
+@media (max-width: 720px) {
+  .market-picker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-shop-card {
+    min-height: 0;
+  }
+
+  .market-back-link {
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  .grocery-utility-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grocery-utility-row .grocery-search,
+  .grocery-cart-summary {
+    grid-column: 1 / -1;
+  }
+
+  .grocery-utility-row .button,
+  .grocery-utility-row .cart-link,
+  .storefront-chip {
+    width: 100%;
+  }
+
+  .market-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-card__image {
+    height: 112px;
+  }
+
+  .product-card__body {
+    padding: 0.7rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .market-product-grid,
+  .grocery-utility-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .grocery-trolley-panel {
+    display: none;
+  }
+}
