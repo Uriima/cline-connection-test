@@ -102,6 +102,21 @@ $market_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout
         <strong class="market-mobile-trolley__total">₦0</strong>
         <span><?php esc_html_e('View trolley', 'cookonline-tafid'); ?></span>
     </button>
+    <div id="mobileBasketBar" class="mobile-basket" hidden>
+        <div class="mobile-basket__left">
+            <span id="mobileBasketCount">0</span>
+            <span>items</span>
+        </div>
+        <div class="mobile-basket__center">
+            <strong id="mobileBasketTotal">NGN 0</strong>
+        </div>
+        <div class="mobile-basket__actions">
+            <button id="mobileBasketView" class="button button-secondary">View</button>
+            <a id="mobileBasketCheckout" class="button button-primary" href="<?php echo esc_url($market_checkout_url); ?>"><?php esc_html_e('Checkout', 'cookonline-tafid'); ?></a>
+        </div>
+    </div>
+
+    <div id="marketCartDrawer" class="cart-drawer" hidden aria-hidden="true"></div>
 </main>
 <?php
 get_footer();
