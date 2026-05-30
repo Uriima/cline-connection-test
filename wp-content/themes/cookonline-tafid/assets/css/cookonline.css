@@ -1140,3 +1140,333 @@ a {
     padding: 1.1rem;
   }
 }
+
+/* Buy Ingredients from Local Market */
+.market-shop-page {
+  background:
+    radial-gradient(circle at top right, rgba(254, 215, 170, 0.34), transparent 36rem),
+    #fff;
+}
+
+.market-location-panel,
+.shopping-topbar,
+.coming-soon-card {
+  display: grid;
+  gap: 1.25rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--cook-shadow);
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  margin-bottom: 1.25rem;
+}
+
+.market-location-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+  align-items: center;
+}
+
+.market-location-panel h2,
+.coming-soon-card h2 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.market-location-panel p:not(.eyebrow),
+.coming-soon-card p:not(.eyebrow) {
+  margin: 0.55rem 0 0;
+  color: var(--cook-muted);
+}
+
+.location-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.location-pill {
+  min-height: 96px;
+  border: 1px solid var(--cook-border);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--cook-text);
+  display: grid;
+  place-items: center;
+  gap: 0.28rem;
+  padding: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.location-pill span {
+  color: var(--cook-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.location-pill:hover,
+.location-pill:focus-visible,
+.location-pill.is-active {
+  border-color: var(--cook-primary);
+  background: var(--cook-soft);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.shopping-topbar {
+  position: sticky;
+  top: 96px;
+  z-index: 20;
+  grid-template-columns: minmax(240px, 1fr) minmax(150px, 0.34fr) minmax(170px, 0.42fr) auto auto;
+  align-items: end;
+}
+
+.shopping-search input {
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid var(--cook-border);
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  background: #fff;
+}
+
+.shopping-cart-button {
+  min-height: 52px;
+  border-color: var(--cook-primary);
+  color: var(--cook-primary-dark);
+}
+
+.shopping-cart-button strong {
+  color: var(--cook-text);
+}
+
+.page-grid--market {
+  grid-template-columns: minmax(260px, 0.32fr) minmax(0, 1fr);
+  margin-top: 1.25rem;
+}
+
+.market-sidebar,
+.market-products-card {
+  box-shadow: none;
+}
+
+.market-grid--stacked {
+  grid-template-columns: 1fr;
+}
+
+.market-card {
+  border: 1px solid var(--cook-border);
+  border-radius: 22px;
+  background: #fff;
+  padding: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.market-card h3 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.market-card p {
+  color: var(--cook-muted);
+  margin: 0.35rem 0 0;
+}
+
+.market-card__body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.category-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.category-scroll .tab {
+  white-space: nowrap;
+}
+
+.market-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.market-product-card {
+  border: 1px solid var(--cook-border);
+  box-shadow: none;
+  padding: 0;
+  overflow: hidden;
+  min-height: 100%;
+}
+
+.market-product-card.is-out {
+  opacity: 0.72;
+}
+
+.product-card__image {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, rgba(255, 243, 232, 0.9), rgba(255, 255, 255, 1));
+  border-bottom: 1px solid var(--cook-border);
+  overflow: hidden;
+}
+
+.product-card__image img,
+.product-image-placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.product-card__image img {
+  object-fit: cover;
+}
+
+.product-image-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--cook-primary-dark);
+  font-size: 2rem;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 900;
+}
+
+.product-card__body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+}
+
+.product-card__body h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.product-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.product-price strong {
+  color: var(--cook-primary-dark);
+  font-size: 1.08rem;
+}
+
+.product-price span {
+  color: var(--cook-muted);
+  text-decoration: line-through;
+  font-size: 0.9rem;
+}
+
+.product-stepper {
+  justify-content: center;
+  min-height: 52px;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 999px;
+  background: var(--cook-soft);
+}
+
+.status-pill--muted {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+
+.coming-soon-card {
+  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1fr);
+  align-items: center;
+  overflow: hidden;
+}
+
+.coming-soon-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.coming-soon-media-card {
+  min-height: 280px;
+  border-radius: 26px;
+  border: 1px solid var(--cook-primary-border);
+  overflow: hidden;
+  background: #fff;
+}
+
+.coming-soon-media,
+.coming-soon-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.coming-soon-media {
+  object-fit: cover;
+}
+
+.coming-soon-placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.22), transparent 9rem),
+    linear-gradient(135deg, #fff, var(--cook-soft));
+  color: var(--cook-primary-dark);
+}
+
+.coming-soon-placeholder span,
+.coming-soon-placeholder small {
+  color: var(--cook-muted);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.coming-soon-placeholder strong {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+}
+
+.market-cart-row {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 1120px) {
+  .shopping-topbar,
+  .market-location-panel,
+  .coming-soon-card,
+  .page-grid--market {
+    grid-template-columns: 1fr;
+  }
+
+  .shopping-topbar {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .location-pill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-card__body {
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .market-product-grid {
+    grid-template-columns: 1fr;
+  }
+}
