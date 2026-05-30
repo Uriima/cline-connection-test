@@ -235,7 +235,9 @@
         name: String(item.name || `Market item ${itemIndex + 1}`),
         unit: String(item.unit || "unit"),
         price: Math.max(0, Number(item.price || 0)),
-        category: inferCategory(item.name || item.unit || "")
+        category: String(item.category || inferCategory(item.name || item.unit || "")),
+        availability: String(item.availability || "In stock"),
+        image_url: String(item.image_url || "")
       }))
     }));
   }
@@ -1262,12 +1264,14 @@
         const quantity = getCartQuantity(cartSlug);
         return `
           <article class="card product-card">
+            ${item.image_url ? `<div class="product-image"><img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}"></div>` : ''}
             <div class="ingredient-meta">
               <span class="pill-tag">${escapeHtml(item.category)}</span>
               <span class="summary-muted">${escapeHtml(item.unit)}</span>
+              <span class="availability ${item.availability && item.availability.toLowerCase().includes('limited') ? 'is-limited' : 'is-available'}">${escapeHtml(item.availability)}</span>
             </div>
             <h3>${escapeHtml(item.name)}</h3>
-            <p>${money(item.price)}</p>
+            <p class="product-price">${money(item.price)}</p>
             ${quantity ? `
               <div class="cart-actions">
                 <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(cartSlug)}">-</button>
