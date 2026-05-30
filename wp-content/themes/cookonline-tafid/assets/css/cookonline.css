@@ -999,6 +999,48 @@ a {
   cursor: pointer;
 }
 
+/* Mobile sticky basket bar */
+.mobile-basket {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: #fff;
+  border-top: 1px solid var(--cook-border);
+  padding: 0.6rem 1rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.mobile-basket__left { display:flex; gap:0.4rem; align-items:center; color:var(--cook-muted); }
+.mobile-basket__center { flex:1; text-align:left; }
+.mobile-basket__actions { display:flex; gap:0.5rem; }
+
+/* Cart drawer (simple slide-over) */
+.cart-drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: min(420px, 90vw);
+  z-index: 70;
+  background: #fff;
+  box-shadow: -24px 0 48px rgba(25, 25, 25, 0.12);
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+/* Desktop: make summary aside sticky */
+@media (min-width: 1121px) {
+  .page-grid--two .card--accent {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+}
+
 .floating-cart__count,
 .floating-cart__total {
   line-height: 1.2;

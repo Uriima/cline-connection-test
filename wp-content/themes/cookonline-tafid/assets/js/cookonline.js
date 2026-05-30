@@ -422,6 +422,69 @@
           window.location.href = pageUrlWithReferral("cart");
         };
       }
+
+      // Mobile bottom bar and cart drawer
+      const mobileBar = document.getElementById('mobileBasketBar');
+      const mobileCountNode = document.getElementById('mobileBasketCount');
+      const mobileTotalNode = document.getElementById('mobileBasketTotal');
+      const mobileViewBtn = document.getElementById('mobileBasketView');
+      const mobileCheckoutBtn = document.getElementById('mobileBasketCheckout');
+      const cartDrawer = document.getElementById('marketCartDrawer');
+
+      if (mobileBar) {
+        if (!itemCount) {
+          mobileBar.hidden = true;
+        } else {
+          mobileBar.hidden = false;
+          if (mobileCountNode) mobileCountNode.textContent = String(itemCount);
+          if (mobileTotalNode) mobileTotalNode.textContent = money(total);
+          if (mobileViewBtn) {
+            mobileViewBtn.onclick = function () {
+              if (cartDrawer) {
+                cartDrawer.hidden = false;
+                cartDrawer.setAttribute('aria-hidden', 'false');
+                // render drawer content
+                cartDrawer.innerHTML = `
+                  <div class="drawer-header">
+                    <h3>Your basket (${itemCount})</h3>
+                    <button id="cartDrawerClose" class="button button-secondary">Close</button>
+                  </div>
+                  <div class="drawer-items">${state.cart.length ? state.cart.map((item) => `
+                    <div class="drawer-item">
+                      <div>
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <div class="ingredient-meta"><span class="pill-tag">${escapeHtml(item.sourceLabel || 'CookOnline')}</span> ${item.unit ? `<span class="summary-muted">${escapeHtml(item.unit)}</span>` : ''}</div>
+                      </div>
+                      <div class="drawer-line">
+                        <div class="cart-actions">
+                          <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(item.slug)}">-</button>
+                          <span>${escapeHtml(String(item.quantity || 1))}</span>
+                          <button class="small-button" type="button" data-cart-action="increment" data-cart-slug="${escapeHtml(item.slug)}">+</button>
+                        </div>
+                        <strong class="cart-total">${money(Number(item.price || 0) * Number(item.quantity || 1))}</strong>
+                        <button class="small-button" type="button" data-cart-action="remove" data-cart-slug="${escapeHtml(item.slug)}">Remove</button>
+                      </div>
+                    </div>
+                  `).join('') : '<div class="empty-state">Your cart is empty.</div>'}</div>
+                  <div class="drawer-summary">
+                    <div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>
+                    <div class="summary-row"><span>Delivery</span><strong>${money(delivery)}</strong></div>
+                    <div class="summary-row"><span>Total</span><strong>${money(total)}</strong></div>
+                    <div class="button-row"><a class="button button-secondary" href="${pageUrlWithReferral('cart')}">View cart</a> <a class="button button-primary" href="${pageUrlWithReferral('checkout')}">Checkout</a></div>
+                  </div>
+                `;
+                // attach close handler
+                const closeBtn = document.getElementById('cartDrawerClose');
+                if (closeBtn) closeBtn.onclick = function () { cartDrawer.hidden = true; cartDrawer.setAttribute('aria-hidden', 'true'); };
+              }
+            };
+          }
+          if (mobileCheckoutBtn) {
+            // ensure checkout link is correct
+            mobileCheckoutBtn.setAttribute('href', pageUrlWithReferral('checkout'));
+          }
+        }
+      }
     }
   }
 

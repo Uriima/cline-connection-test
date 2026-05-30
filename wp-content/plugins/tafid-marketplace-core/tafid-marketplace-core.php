@@ -33,86 +33,124 @@ function tafid_marketplace_table($suffix) {
     return $wpdb->prefix . 'tafid_' . $suffix;
 }
 
+function tafid_marketplace_upgrade_schema() {
+    global $wpdb;
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+    $charset_collate = $wpdb->get_charset_collate();
+    $markets_table   = tafid_marketplace_table('markets');
+    $items_table     = tafid_marketplace_table('market_items');
+
+    $sql = "
+    CREATE TABLE {$markets_table} (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        slug varchar(100) NOT NULL,
+        name varchar(191) NOT NULL,
+        city varchar(100) NOT NULL,
+        country varchar(100) NOT NULL,
+        lat decimal(10,7) NOT NULL,
+        lng decimal(10,7) NOT NULL,
+        eta varchar(50) NOT NULL,
+        specialty text NOT NULL,
+        description text NOT NULL DEFAULT '',
+        image_url varchar(255) NOT NULL DEFAULT '',
+        is_active tinyint(1) NOT NULL DEFAULT 1,
+        created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id),
+        UNIQUE KEY slug (slug)
+    ) {$charset_collate};
+
+    CREATE TABLE {$items_table} (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        market_id bigint(20) unsigned NOT NULL,
+        item_slug varchar(100) NOT NULL,
+        name varchar(191) NOT NULL,
+        unit varchar(100) NOT NULL,
+        category varchar(100) NOT NULL DEFAULT '',
+        availability varchar(100) NOT NULL DEFAULT '',
+        image_url varchar(255) NOT NULL DEFAULT '',
+        price int(11) NOT NULL,
+        is_active tinyint(1) NOT NULL DEFAULT 1,
+        created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY  (id),
+        KEY market_id (market_id)
+    ) {$charset_collate};
+    ";
+
+    dbDelta($sql);
+}
+
+function tafid_marketplace_maybe_upgrade_schema() {
+    if (get_option('tafid_marketplace_schema_version') !== TAFID_MARKETPLACE_VERSION) {
+        tafid_marketplace_upgrade_schema();
+        update_option('tafid_marketplace_schema_version', TAFID_MARKETPLACE_VERSION);
+    }
+}
+
+add_action('admin_init', 'tafid_marketplace_maybe_upgrade_schema');
+
 function tafid_marketplace_seed_definition() {
     return array(
         array(
-            'slug'      => 'mk-yaba',
-            'name'      => 'Yaba Fresh Basket',
-            'city'      => 'Lagos',
-            'country'   => 'Nigeria',
-            'lat'       => 6.5142,
-            'lng'       => 3.3704,
-            'eta'       => '18 mins',
-            'specialty' => 'Rice, peppers, fish, fresh tomatoes',
-            'items'     => array(
-                array('slug' => 'local-rice', 'name' => 'Local rice', 'unit' => '5kg bag', 'price' => 12000),
-                array('slug' => 'tomatoes', 'name' => 'Tomatoes', 'unit' => 'basket', 'price' => 7800),
-                array('slug' => 'catfish', 'name' => 'Catfish', 'unit' => 'per kg', 'price' => 6300),
-                array('slug' => 'pepper-mix', 'name' => 'Pepper mix', 'unit' => 'blend pack', 'price' => 4200),
-            ),
-        ),
-        array(
-            'slug'      => 'mk-lekki',
-            'name'      => 'Lekki Lagoon Market',
-            'city'      => 'Lagos',
-            'country'   => 'Nigeria',
-            'lat'       => 6.4393,
-            'lng'       => 3.5356,
-            'eta'       => '26 mins',
-            'specialty' => 'Premium groceries and family packs',
-            'items'     => array(
-                array('slug' => 'basmati-rice', 'name' => 'Basmati rice', 'unit' => '10kg bag', 'price' => 29000),
-                array('slug' => 'goat-meat', 'name' => 'Goat meat', 'unit' => 'per kg', 'price' => 9000),
-                array('slug' => 'vegetable-oil', 'name' => 'Vegetable oil', 'unit' => '5L', 'price' => 14500),
-                array('slug' => 'beans-brown', 'name' => 'Brown beans', 'unit' => '5kg bag', 'price' => 11700),
-            ),
-        ),
-        array(
-            'slug'      => 'mk-wuse',
-            'name'      => 'Wuse Smart Grocers',
-            'city'      => 'Abuja',
-            'country'   => 'Nigeria',
-            'lat'       => 9.0805,
-            'lng'       => 7.4747,
-            'eta'       => '15 mins',
-            'specialty' => 'Vegetables, grains, spices',
-            'items'     => array(
-                array('slug' => 'semovita', 'name' => 'Semovita', 'unit' => '5kg bag', 'price' => 8900),
-                array('slug' => 'ugu-leaf', 'name' => 'Ugu leaves', 'unit' => 'bundle', 'price' => 2200),
-                array('slug' => 'beef', 'name' => 'Beef', 'unit' => 'per kg', 'price' => 7000),
-                array('slug' => 'melon-seed', 'name' => 'Egusi', 'unit' => 'per kg', 'price' => 6400),
-            ),
-        ),
-        array(
-            'slug'      => 'mk-port',
-            'name'      => 'Port Harcourt Market Hub',
+            'slug'      => 'market-a',
+            'name'      => 'Market A',
             'city'      => 'Port Harcourt',
             'country'   => 'Nigeria',
-            'lat'       => 4.8153,
-            'lng'       => 7.0257,
-            'eta'       => '19 mins',
-            'specialty' => 'Seafood, soup ingredients, palm produce',
+            'lat'       => 4.8156,
+            'lng'       => 7.0498,
+            'eta'       => '15 mins',
+            'specialty' => 'Fresh vegetables, rice, and pantry staples',
+            'description' => 'Everyday ingredients from central Port Harcourt market stalls.',
+            'image_url' => '',
             'items'     => array(
-                array('slug' => 'periwinkle', 'name' => 'Periwinkle', 'unit' => 'pack', 'price' => 5300),
-                array('slug' => 'stockfish', 'name' => 'Stockfish', 'unit' => 'per kg', 'price' => 16000),
-                array('slug' => 'palm-oil', 'name' => 'Palm oil', 'unit' => '3L', 'price' => 6800),
-                array('slug' => 'garri', 'name' => 'Garri', 'unit' => 'paint bucket', 'price' => 5500),
+                array('slug' => 'tomatoes', 'name' => 'Tomatoes', 'unit' => 'per basket', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 7800, 'image_url' => ''),
+                array('slug' => 'peppers', 'name' => 'Red pepper', 'unit' => 'per crate', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 6200, 'image_url' => ''),
+                array('slug' => 'onions', 'name' => 'Onions', 'unit' => 'per kg', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 3300, 'image_url' => ''),
+                array('slug' => 'rice', 'name' => 'Local rice', 'unit' => '5kg bag', 'category' => 'Grains & Rice', 'availability' => 'In stock', 'price' => 14400, 'image_url' => ''),
+                array('slug' => 'beans', 'name' => 'Brown beans', 'unit' => '5kg bag', 'category' => 'Grains & Rice', 'availability' => 'In stock', 'price' => 11600, 'image_url' => ''),
+                array('slug' => 'garri', 'name' => 'Garri', 'unit' => 'paint bucket', 'category' => 'Tubers', 'availability' => 'In stock', 'price' => 5200, 'image_url' => ''),
+                array('slug' => 'yam', 'name' => 'Yam', 'unit' => 'per tuber', 'category' => 'Tubers', 'availability' => 'Limited', 'price' => 2200, 'image_url' => ''),
             ),
         ),
         array(
-            'slug'      => 'mk-accra',
-            'name'      => 'Accra Pantry Circle',
-            'city'      => 'Accra',
-            'country'   => 'Ghana',
-            'lat'       => 5.5604,
-            'lng'       => -0.2057,
-            'eta'       => '21 mins',
-            'specialty' => 'Regional staples and diet-friendly produce',
+            'slug'      => 'market-b',
+            'name'      => 'Market B',
+            'city'      => 'Port Harcourt',
+            'country'   => 'Nigeria',
+            'lat'       => 4.8167,
+            'lng'       => 7.0480,
+            'eta'       => '13 mins',
+            'specialty' => 'Proteins, seafood and cooking oils',
+            'description' => 'Market B specialises in fish, meat and seasoning for Nigerian cooking.',
+            'image_url' => '',
             'items'     => array(
-                array('slug' => 'plantain', 'name' => 'Plantain', 'unit' => 'bunch', 'price' => 4100),
-                array('slug' => 'tilapia', 'name' => 'Tilapia', 'unit' => 'per kg', 'price' => 7200),
-                array('slug' => 'yam', 'name' => 'Yam tubers', 'unit' => 'set of 4', 'price' => 9600),
-                array('slug' => 'okra', 'name' => 'Okra', 'unit' => 'basket', 'price' => 3900),
+                array('slug' => 'plantain', 'name' => 'Plantain', 'unit' => 'per bunch', 'category' => 'Fruits & Others', 'availability' => 'In stock', 'price' => 3200, 'image_url' => ''),
+                array('slug' => 'vegetable-oil', 'name' => 'Vegetable oil', 'unit' => '5L', 'category' => 'Oils & Seasoning', 'availability' => 'In stock', 'price' => 14200, 'image_url' => ''),
+                array('slug' => 'crayfish', 'name' => 'Crayfish', 'unit' => 'per cup', 'category' => 'Oils & Seasoning', 'availability' => 'In stock', 'price' => 2400, 'image_url' => ''),
+                array('slug' => 'stockfish', 'name' => 'Stockfish', 'unit' => 'per kg', 'category' => 'Meat & Fish', 'availability' => 'Limited', 'price' => 15800, 'image_url' => ''),
+                array('slug' => 'chicken', 'name' => 'Chicken', 'unit' => 'per kg', 'category' => 'Meat & Fish', 'availability' => 'In stock', 'price' => 6200, 'image_url' => ''),
+                array('slug' => 'beef', 'name' => 'Beef', 'unit' => 'per kg', 'category' => 'Meat & Fish', 'availability' => 'In stock', 'price' => 6900, 'image_url' => ''),
+            ),
+        ),
+        array(
+            'slug'      => 'market-c',
+            'name'      => 'Market C',
+            'city'      => 'Port Harcourt',
+            'country'   => 'Nigeria',
+            'lat'       => 4.8141,
+            'lng'       => 7.0512,
+            'eta'       => '16 mins',
+            'specialty' => 'Greens, roots and seasoning essentials',
+            'description' => 'Market C carries fresh greens, tubers and pantry flavour builders.',
+            'image_url' => '',
+            'items'     => array(
+                array('slug' => 'ugu', 'name' => 'Ugu', 'unit' => 'per bundle', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 2200, 'image_url' => ''),
+                array('slug' => 'okra', 'name' => 'Okra', 'unit' => 'per bundle', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 1800, 'image_url' => ''),
+                array('slug' => 'carrot', 'name' => 'Carrot', 'unit' => 'per bunch', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 1700, 'image_url' => ''),
+                array('slug' => 'cabbage', 'name' => 'Cabbage', 'unit' => 'per head', 'category' => 'Vegetables', 'availability' => 'In stock', 'price' => 2300, 'image_url' => ''),
+                array('slug' => 'seasoning-cubes', 'name' => 'Seasoning cubes', 'unit' => 'per pack', 'category' => 'Oils & Seasoning', 'availability' => 'In stock', 'price' => 800, 'image_url' => ''),
+                array('slug' => 'salt', 'name' => 'Salt', 'unit' => 'per pack', 'category' => 'Oils & Seasoning', 'availability' => 'In stock', 'price' => 500, 'image_url' => ''),
+                array('slug' => 'palm-oil', 'name' => 'Palm oil', 'unit' => '3L', 'category' => 'Oils & Seasoning', 'availability' => 'In stock', 'price' => 6100, 'image_url' => ''),
             ),
         ),
     );
@@ -217,6 +255,8 @@ function tafid_marketplace_activate() {
         lng decimal(10,7) NOT NULL,
         eta varchar(50) NOT NULL,
         specialty text NOT NULL,
+        description text NOT NULL DEFAULT '',
+        image_url varchar(255) NOT NULL DEFAULT '',
         is_active tinyint(1) NOT NULL DEFAULT 1,
         created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id),
@@ -229,6 +269,9 @@ function tafid_marketplace_activate() {
         item_slug varchar(100) NOT NULL,
         name varchar(191) NOT NULL,
         unit varchar(100) NOT NULL,
+        category varchar(100) NOT NULL DEFAULT '',
+        availability varchar(100) NOT NULL DEFAULT '',
+        image_url varchar(255) NOT NULL DEFAULT '',
         price int(11) NOT NULL,
         created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY  (id),
@@ -348,9 +391,13 @@ function tafid_marketplace_seed_markets() {
                     'item_slug' => $item['slug'],
                     'name'      => $item['name'],
                     'unit'      => $item['unit'],
-                    'price'     => $item['price'],
+                    'category'     => $item['category'] ?? '',
+                    'availability' => $item['availability'] ?? 'In stock',
+                    'image_url'     => $item['image_url'] ?? '',
+                    'price'         => $item['price'],
+                    'is_active'     => isset($item['is_active']) ? (int) $item['is_active'] : 1,
                 ),
-                array('%d', '%s', '%s', '%s', '%d')
+                array('%d', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d')
             );
         }
     }
@@ -373,7 +420,7 @@ function tafid_marketplace_get_markets_with_items() {
         $market['lng']  = (float) $market['lng'];
         $market['items'] = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT id, item_slug AS slug, name, unit, price FROM {$items_table} WHERE market_id = %d ORDER BY name ASC",
+                "SELECT id, item_slug AS slug, name, unit, category, availability, image_url, price FROM {$items_table} WHERE market_id = %d AND is_active = 1 ORDER BY name ASC",
                 $market['id']
             ),
             ARRAY_A
@@ -453,6 +500,323 @@ function tafid_marketplace_haversine_km($lat1, $lng1, $lat2, $lng2) {
 }
 
 add_action('admin_init', 'tafid_marketplace_register_settings');
+
+add_action('admin_menu', 'tafid_marketplace_admin_menu');
+function tafid_marketplace_admin_menu() {
+    add_menu_page('Tafid Marketplace', 'Tafid Marketplace', 'manage_options', 'tafid-marketplace', 'tafid_marketplace_admin_overview', 'dashicons-store', 56);
+    add_submenu_page('tafid-marketplace', 'Markets', 'Markets', 'manage_options', 'tafid-marketplace-markets', 'tafid_marketplace_admin_markets');
+    add_submenu_page('tafid-marketplace', 'Products', 'Products', 'manage_options', 'tafid-marketplace-products', 'tafid_marketplace_admin_products');
+}
+
+function tafid_marketplace_admin_overview() {
+    echo '<div class="wrap"><h1>Tafid Marketplace</h1><p>Marketplace administration overview.</p></div>';
+}
+
+function tafid_marketplace_admin_markets() {
+    include __DIR__ . '/admin/markets.php';
+}
+
+function tafid_marketplace_admin_products() {
+    include __DIR__ . '/admin/items.php';
+}
+
+add_action('admin_post_tafid_import_items', 'tafid_marketplace_handle_csv_import');
+function tafid_marketplace_handle_csv_import() {
+    if (!current_user_can('manage_options')) {
+        wp_die('Unauthorized', '403');
+    }
+
+    if (empty($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'tafid_import_items')) {
+        wp_die('Invalid nonce', '400');
+    }
+
+    if (empty($_FILES['items_csv']) || $_FILES['items_csv']['error'] !== UPLOAD_ERR_OK) {
+        wp_redirect(admin_url('admin.php?page=tafid-marketplace-products&import_error=1'));
+        exit;
+    }
+
+    global $wpdb;
+    $markets_table = tafid_marketplace_table('markets');
+    $items_table   = tafid_marketplace_table('market_items');
+
+    $file = fopen($_FILES['items_csv']['tmp_name'], 'r');
+    if (!$file) {
+        wp_redirect(admin_url('admin.php?page=tafid-marketplace-products&import_error=1'));
+        exit;
+    }
+
+    $header = fgetcsv($file);
+    if (!$header) {
+        fclose($file);
+        wp_redirect(admin_url('admin.php?page=tafid-marketplace-products&import_error=1'));
+        exit;
+    }
+
+    $map = array();
+    foreach ($header as $i => $col) {
+        $map[strtolower(trim($col))] = $i;
+    }
+
+    // require minimal headers
+    $required = array('market_slug','item_slug','name','price');
+    foreach ($required as $h) {
+        if (!isset($map[$h])) {
+            fclose($file);
+            wp_redirect(admin_url('admin.php?page=tafid-marketplace-products&import_error=1'));
+            exit;
+        }
+    }
+
+    $inserted = $updated = $skipped = 0;
+    while (($row = fgetcsv($file)) !== false) {
+        $market_slug = isset($map['market_slug']) ? sanitize_title(trim($row[$map['market_slug']])) : '';
+        if (!$market_slug) {
+            $skipped++;
+            continue;
+        }
+        $market_id = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$markets_table} WHERE slug = %s", $market_slug));
+        if (!$market_id) {
+            $skipped++;
+            continue;
+        }
+
+        $item_slug    = isset($map['item_slug']) ? sanitize_title(trim($row[$map['item_slug']])) : '';
+        $name         = isset($map['name']) ? sanitize_text_field(trim($row[$map['name']])) : '';
+        $unit         = isset($map['unit']) ? sanitize_text_field(trim($row[$map['unit']])) : '';
+        $category     = isset($map['category']) ? sanitize_text_field(trim($row[$map['category']])) : '';
+        $availability = isset($map['availability']) ? sanitize_text_field(trim($row[$map['availability']])) : '';
+        $image_url    = isset($map['image_url']) ? esc_url_raw(trim($row[$map['image_url']])) : '';
+        $price_raw    = isset($map['price']) ? trim($row[$map['price']]) : '';
+        $price        = is_numeric($price_raw) ? intval($price_raw) : null;
+        $is_active    = isset($map['is_active']) ? intval($row[$map['is_active']]) : 1;
+
+        if (!$item_slug || !$name || $price === null || $price < 0) {
+            $skipped++;
+            continue;
+        }
+
+        $existing_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$items_table} WHERE market_id = %d AND item_slug = %s", $market_id, $item_slug));
+        $data = array(
+            'market_id'    => $market_id,
+            'item_slug'    => $item_slug,
+            'name'         => $name,
+            'unit'         => $unit,
+            'category'     => $category,
+            'availability' => $availability,
+            'image_url'    => $image_url,
+            'price'        => $price,
+            'is_active'    => $is_active,
+        );
+
+        if ($existing_id) {
+            $wpdb->update($items_table, $data, array('id' => $existing_id), array('%d','%s','%s','%s','%s','%s','%s','%d','%d'), array('%d'));
+            $updated++;
+        } else {
+            $wpdb->insert($items_table, $data, array('%d','%s','%s','%s','%s','%s','%s','%d','%d'));
+            $inserted++;
+        }
+    }
+
+    fclose($file);
+
+    $redirect = admin_url('admin.php?page=tafid-marketplace-products') . '&imported=' . $inserted . '&updated=' . $updated . '&skipped=' . $skipped;
+    wp_redirect($redirect);
+    exit;
+}
+
+add_action('admin_enqueue_scripts', 'tafid_marketplace_admin_assets');
+function tafid_marketplace_admin_assets($hook) {
+    wp_enqueue_script('tafid-marketplace-admin', plugins_url('admin/js/admin.js', __FILE__), array(), TAFID_MARKETPLACE_VERSION, true);
+    wp_localize_script('tafid-marketplace-admin', 'tafidMarketplaceAdmin', array(
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce'   => wp_create_nonce('tafid_admin_nonce'),
+    ));
+}
+
+// Markets CRUD
+add_action('wp_ajax_tafid_admin_list_markets', 'tafid_admin_list_markets');
+function tafid_admin_list_markets() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $markets_table = tafid_marketplace_table('markets');
+    $rows = $wpdb->get_results("SELECT * FROM {$markets_table} ORDER BY name ASC", ARRAY_A);
+    foreach ($rows as &$r) {
+        $r['id'] = (int) $r['id'];
+        $r['lat'] = (float) $r['lat'];
+        $r['lng'] = (float) $r['lng'];
+        $r['is_active'] = (int) $r['is_active'];
+    }
+    wp_send_json_success($rows);
+}
+
+add_action('wp_ajax_tafid_admin_get_market', 'tafid_admin_get_market');
+function tafid_admin_get_market() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $id = intval($_REQUEST['id'] ?? 0);
+    if (!$id) {
+        wp_send_json_error('Invalid id', 400);
+    }
+    $markets_table = tafid_marketplace_table('markets');
+    $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$markets_table} WHERE id = %d", $id), ARRAY_A);
+    if (!$row) {
+        wp_send_json_error('Not found', 404);
+    }
+    $row['id'] = (int) $row['id'];
+    wp_send_json_success($row);
+}
+
+add_action('wp_ajax_tafid_admin_save_market', 'tafid_admin_save_market');
+function tafid_admin_save_market() {
+    if (!current_user_can('manage_options') || empty($_POST['_nonce']) || !wp_verify_nonce($_POST['_nonce'], 'tafid_admin_nonce')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $markets_table = tafid_marketplace_table('markets');
+    // validation
+    $slug = sanitize_title($_POST['slug'] ?? '');
+    $name = sanitize_text_field($_POST['name'] ?? '');
+    if (!$slug || !$name) {
+        wp_send_json_error('Missing required fields: slug and name', 400);
+    }
+
+    $data = array(
+        'slug' => $slug,
+        'name' => $name,
+        'city' => sanitize_text_field($_POST['city'] ?? ''),
+        'country' => sanitize_text_field($_POST['country'] ?? ''),
+        'lat' => floatval($_POST['lat'] ?? 0),
+        'lng' => floatval($_POST['lng'] ?? 0),
+        'eta' => sanitize_text_field($_POST['eta'] ?? ''),
+        'specialty' => sanitize_textarea_field($_POST['specialty'] ?? ''),
+        'description' => sanitize_textarea_field($_POST['description'] ?? ''),
+        'image_url' => esc_url_raw($_POST['image_url'] ?? ''),
+        'is_active' => isset($_POST['is_active']) ? intval($_POST['is_active']) : 1,
+    );
+
+    $id = intval($_POST['id'] ?? 0);
+    // ensure slug uniqueness
+    $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$markets_table} WHERE slug = %s", $slug));
+    if ($existing && (!$id || $existing != $id)) {
+        wp_send_json_error('Slug already in use', 400);
+    }
+
+    if ($id) {
+        $wpdb->update($markets_table, $data, array('id' => $id));
+        wp_send_json_success(array('id' => $id));
+    }
+    $wpdb->insert($markets_table, $data);
+    wp_send_json_success(array('id' => (int) $wpdb->insert_id));
+}
+
+add_action('wp_ajax_tafid_admin_delete_market', 'tafid_admin_delete_market');
+function tafid_admin_delete_market() {
+    if (!current_user_can('manage_options') || empty($_POST['_nonce']) || !wp_verify_nonce($_POST['_nonce'], 'tafid_admin_nonce')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $markets_table = tafid_marketplace_table('markets');
+    $id = intval($_POST['id'] ?? 0);
+    if (!$id) {
+        wp_send_json_error('Invalid id', 400);
+    }
+    $wpdb->update($markets_table, array('is_active' => 0), array('id' => $id));
+    wp_send_json_success();
+}
+
+// Items CRUD
+add_action('wp_ajax_tafid_admin_list_items', 'tafid_admin_list_items');
+function tafid_admin_list_items() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $items_table = tafid_marketplace_table('market_items');
+    $market_id = isset($_GET['market_id']) ? intval($_GET['market_id']) : 0;
+    if ($market_id) {
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$items_table} WHERE market_id = %d ORDER BY name ASC", $market_id), ARRAY_A);
+    } else {
+        $rows = $wpdb->get_results("SELECT * FROM {$items_table} ORDER BY name ASC", ARRAY_A);
+    }
+    foreach ($rows as &$r) {
+        $r['id'] = (int) $r['id'];
+        $r['market_id'] = (int) $r['market_id'];
+        $r['price'] = (int) $r['price'];
+        $r['is_active'] = isset($r['is_active']) ? (int) $r['is_active'] : 1;
+    }
+    wp_send_json_success($rows);
+}
+
+add_action('wp_ajax_tafid_admin_save_item', 'tafid_admin_save_item');
+function tafid_admin_save_item() {
+    if (!current_user_can('manage_options') || empty($_POST['_nonce']) || !wp_verify_nonce($_POST['_nonce'], 'tafid_admin_nonce')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $items_table = tafid_marketplace_table('market_items');
+    // validate and sanitize
+    $market_id = intval($_POST['market_id'] ?? 0);
+    $item_slug = sanitize_title($_POST['item_slug'] ?? '');
+    $name = sanitize_text_field($_POST['name'] ?? '');
+    $price_raw = $_POST['price'] ?? '';
+    $price = is_numeric($price_raw) ? intval($price_raw) : null;
+
+    if (!$market_id || !$item_slug || !$name || $price === null || $price < 0) {
+        wp_send_json_error('Missing or invalid required fields (market, item_slug, name, price)', 400);
+    }
+
+    // check market exists
+    $markets_table = tafid_marketplace_table('markets');
+    $exists_market = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$markets_table} WHERE id = %d AND is_active = 1", $market_id));
+    if (!$exists_market) {
+        wp_send_json_error('Referenced market does not exist', 400);
+    }
+
+    $data = array(
+        'market_id' => $market_id,
+        'item_slug' => $item_slug,
+        'name' => $name,
+        'unit' => sanitize_text_field($_POST['unit'] ?? ''),
+        'category' => sanitize_text_field($_POST['category'] ?? ''),
+        'availability' => sanitize_text_field($_POST['availability'] ?? ''),
+        'image_url' => esc_url_raw($_POST['image_url'] ?? ''),
+        'price' => $price,
+        'is_active' => isset($_POST['is_active']) ? intval($_POST['is_active']) : 1,
+    );
+
+    $id = intval($_POST['id'] ?? 0);
+    // ensure uniqueness of item_slug within market
+    $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$items_table} WHERE market_id = %d AND item_slug = %s", $market_id, $item_slug));
+    if ($existing && (!$id || $existing != $id)) {
+        wp_send_json_error('Item slug already exists for this market', 400);
+    }
+
+    if ($id) {
+        $wpdb->update($items_table, $data, array('id' => $id));
+        wp_send_json_success(array('id' => $id));
+    }
+    $wpdb->insert($items_table, $data);
+    wp_send_json_success(array('id' => (int) $wpdb->insert_id));
+}
+
+add_action('wp_ajax_tafid_admin_delete_item', 'tafid_admin_delete_item');
+function tafid_admin_delete_item() {
+    if (!current_user_can('manage_options') || empty($_POST['_nonce']) || !wp_verify_nonce($_POST['_nonce'], 'tafid_admin_nonce')) {
+        wp_send_json_error('Unauthorized', 403);
+    }
+    global $wpdb;
+    $items_table = tafid_marketplace_table('market_items');
+    $id = intval($_POST['id'] ?? 0);
+    if (!$id) {
+        wp_send_json_error('Invalid id', 400);
+    }
+    $wpdb->update($items_table, array('is_active' => 0), array('id' => $id));
+    wp_send_json_success();
+}
 
 function tafid_marketplace_register_settings() {
     register_setting('tafid_marketplace_settings_group', TAFID_MARKETPLACE_OPTION_KEY, 'tafid_marketplace_sanitize_settings');
