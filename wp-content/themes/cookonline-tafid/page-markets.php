@@ -33,32 +33,36 @@ $market_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout
                     <p><?php esc_html_e('Select where CookOnline should shop your ingredients.', 'cookonline-tafid'); ?></p>
                 </div>
                 <div class="market-picker-grid" id="marketList"></div>
-                <button class="market-back-link" id="marketBackToLocation" type="button"><?php esc_html_e('Back to location selection', 'cookonline-tafid'); ?></button>
+                <button class="button button-secondary" id="marketBackToLocation" type="button"><?php esc_html_e('Back to location selection', 'cookonline-tafid'); ?></button>
             </section>
 
             <section class="market-storefront" id="marketStorefront" hidden aria-labelledby="marketStorefrontHeading">
                 <div class="grocery-utility-row">
-                    <label class="grocery-search" for="marketSearchInput">
-                        <span class="screen-reader-text"><?php esc_html_e('Search ingredients', 'cookonline-tafid'); ?></span>
-                        <input id="marketSearchInput" type="search" placeholder="<?php esc_attr_e('Find an ingredient', 'cookonline-tafid'); ?>">
-                    </label>
-                    <span class="storefront-chip" id="storefrontLocationChip"><?php esc_html_e('Port Harcourt', 'cookonline-tafid'); ?></span>
-                    <span class="storefront-chip" id="storefrontMarketBadge"><?php esc_html_e('Market', 'cookonline-tafid'); ?></span>
-                    <button class="button button-secondary button-slim" id="changeMarketButton" type="button"><?php esc_html_e('Change market', 'cookonline-tafid'); ?></button>
-                    <a class="button button-secondary button-slim" href="<?php echo esc_url(cookonline_tafid_page_url('sign-in')); ?>"><?php esc_html_e('Sign in', 'cookonline-tafid'); ?></a>
+                    <div class="storefront-badge" id="storefrontMarketBadge"><?php esc_html_e('Shopping in Port Harcourt', 'cookonline-tafid'); ?></div>
+                    <button class="button button-secondary" id="changeMarketButton" type="button"><?php esc_html_e('Change location/market', 'cookonline-tafid'); ?></button>
+                    <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('sign-in')); ?>"><?php esc_html_e('Sign in', 'cookonline-tafid'); ?></a>
                     <a class="cart-link grocery-cart-summary" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>">
                         <span id="marketHeaderCartLabel"><?php esc_html_e('Cart', 'cookonline-tafid'); ?></span>
                         <strong id="marketHeaderCartTotal"></strong>
                     </a>
                 </div>
 
-                <nav class="grocery-category-tabs" id="marketCategoryFilters" aria-label="<?php esc_attr_e('Browse ingredient categories', 'cookonline-tafid'); ?>"></nav>
+                <nav class="grocery-offer-strip" id="marketOfferStrip" aria-label="<?php esc_attr_e('Grocery quick links', 'cookonline-tafid'); ?>"></nav>
 
                 <div class="market-storefront-header">
                     <div>
+                        <p class="eyebrow"><?php esc_html_e('Fresh ingredient shelves', 'cookonline-tafid'); ?></p>
                         <h1 id="marketStorefrontHeading"><?php esc_html_e('Market ingredients', 'cookonline-tafid'); ?></h1>
                         <p class="summary-muted" id="marketStorefrontSubtitle"></p>
                     </div>
+                    <label class="grocery-search" for="marketSearchInput">
+                        <span class="screen-reader-text"><?php esc_html_e('Search ingredients', 'cookonline-tafid'); ?></span>
+                        <input id="marketSearchInput" type="search" placeholder="<?php esc_attr_e('Search tomatoes, rice, pepper, chicken…', 'cookonline-tafid'); ?>">
+                    </label>
+                </div>
+
+                <div class="grocery-controls-row">
+                    <nav class="grocery-category-tabs" id="marketCategoryFilters" aria-label="<?php esc_attr_e('Browse ingredient categories', 'cookonline-tafid'); ?>"></nav>
                     <div class="grocery-filter-controls">
                         <label class="field field--compact" for="marketSortSelect">
                             <span><?php esc_html_e('Sort', 'cookonline-tafid'); ?></span>
@@ -80,8 +84,6 @@ $market_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout
                     </div>
                 </div>
 
-                <nav class="grocery-offer-strip" id="marketOfferStrip" aria-label="<?php esc_attr_e('Grocery quick links', 'cookonline-tafid'); ?>"></nav>
-
                 <div class="grocery-store-layout">
                     <section class="grocery-products-column" aria-label="<?php esc_attr_e('Ingredient products', 'cookonline-tafid'); ?>">
                         <div class="grocery-shelf-heading" id="marketProductsHeading"><?php esc_html_e('All ingredients', 'cookonline-tafid'); ?></div>
@@ -99,7 +101,7 @@ $market_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout
                         <div class="summary-card" id="marketTrolleyRoute"></div>
                         <div id="marketTrolleyItems" class="trolley-items"></div>
                         <div id="marketTrolleySummary" class="trolley-summary"></div>
-                        <div class="button-row trolley-actions" id="marketTrolleyActions" hidden>
+                        <div class="button-row trolley-actions">
                             <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>"><?php esc_html_e('View cart', 'cookonline-tafid'); ?></a>
                             <a class="button button-primary" href="<?php echo esc_url($market_checkout_url); ?>"><?php esc_html_e('Checkout', 'cookonline-tafid'); ?></a>
                         </div>
@@ -110,7 +112,7 @@ $market_checkout_url = is_user_logged_in() ? cookonline_tafid_page_url('checkout
     </section>
 
     <div class="market-mobile-trolley" id="marketMobileTrolley" hidden>
-        <span class="market-mobile-trolley__summary">Cart</span>
+        <span class="market-mobile-trolley__summary">0 items · ₦0</span>
         <a href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>"><?php esc_html_e('View cart', 'cookonline-tafid'); ?></a>
         <a href="<?php echo esc_url($market_checkout_url); ?>"><?php esc_html_e('Checkout', 'cookonline-tafid'); ?></a>
     </div>
