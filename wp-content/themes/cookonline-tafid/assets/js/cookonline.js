@@ -226,16 +226,23 @@
       name: String(market.name || `Market ${index + 1}`),
       city: String(market.city || ""),
       country: String(market.country || "Nigeria"),
-      eta: String(market.eta || "Available"),
+      eta: String(market.eta || market.status || "Open"),
+      status: String(market.status || market.eta || "Open"),
       specialty: String(market.specialty || ""),
+      image: String(market.image || ""),
       lat: market.lat != null ? Number(market.lat) : null,
       lng: market.lng != null ? Number(market.lng) : null,
       items: safeArray(market.items).map((item, itemIndex) => ({
         slug: String(item.slug || slugify(`${market.name}-${item.name || itemIndex}`)),
         name: String(item.name || `Market item ${itemIndex + 1}`),
         unit: String(item.unit || "unit"),
-        price: Math.max(0, Number(item.price || 0)),
-        category: inferCategory(item.name || item.unit || "")
+        price: Math.max(0, Number(item.salePrice || item.price || 0)),
+        regularPrice: Math.max(0, Number(item.price || 0)),
+        salePrice: item.salePrice != null && item.salePrice !== "" ? Math.max(0, Number(item.salePrice || 0)) : null,
+        category: String(item.category || inferCategory(item.name || item.unit || "")),
+        image: String(item.image || ""),
+        tag: String(item.tag || ""),
+        stockStatus: String(item.stockStatus || "in_stock")
       }))
     }));
   }
@@ -316,6 +323,7 @@
     const selectedMarketCard = document.getElementById("selectedMarketCard");
     const floatingCartButton = document.getElementById("floatingCartButton");
     const siteCartCount = document.getElementById("siteCartCount");
+    const marketHeaderCartTotal = document.getElementById("marketHeaderCartTotal");
     const market = resolvedCheckoutMarket();
 
     containers.forEach((container) => {
@@ -370,6 +378,10 @@
           <p class="summary-muted">${escapeHtml(market.specialty || "Fresh ingredients and staples")}</p>
         `;
       }
+    }
+
+    if (marketHeaderCartTotal) {
+      marketHeaderCartTotal.textContent = money(total);
     }
 
     if (siteCartCount) {
@@ -1162,139 +1174,481 @@
       return;
     }
 
-    const markets = getMarkets();
-    const list = document.getElementById("marketList");
-    const itemsGrid = document.getElementById("marketItems");
+    const selectionScreen = document.getElementById("marketSelectionScreen");
+    const storefront = document.getElementById("marketStorefront");
+    const locationCards = document.getElementById("marketLocationCards");
+    const marketPicker = document.getElementById("marketPickerPanel");
+    const comingSoon = document.getElementById("marketComingSoon");
+    const marketList = document.getElementById("marketList");
+    const offerStrip = document.getElementById("marketOfferStrip");
     const filters = document.getElementById("marketCategoryFilters");
-    const citySelect = document.getElementById("marketCitySelect");
+    const itemsGrid = document.getElementById("marketItems");
     const searchInput = document.getElementById("marketSearchInput");
-    const statusNode = document.getElementById("locationStatus");
-    const useLocationButton = document.getElementById("useLocationButton");
+    const changeMarketButton = document.getElementById("changeMarketButton");
+    const marketBadge = document.getElementById("storefrontMarketBadge");
+    const productsHeading = document.getElementById("marketProductsHeading");
+    const trolleyItems = document.getElementById("marketTrolleyItems");
+    const trolleySummary = document.getElementById("marketTrolleySummary");
+    const trolleyCount = document.getElementById("marketTrolleyCount");
+    const mobileTrolley = document.getElementById("marketMobileTrolley");
+    const offerTabs = [
+      "Fresh vegetables",
+      "Rice & grains",
+      "Meat & fish",
+      "Pantry staples",
+      "CookOnline value picks",
+      "Local market deals",
+      "Weekly essentials"
+    ];
+    const categoryTabs = [
+      { id: "all", label: "All" },
+      { id: "Vegetables", label: "Vegetables" },
+      { id: "Grains & Rice", label: "Grains & Rice" },
+      { id: "Meat & Fish", label: "Meat & Fish" },
+      { id: "Oils & Seasoning", label: "Oils & Seasoning" },
+      { id: "Tubers", label: "Tubers" },
+      { id: "Fruits", label: "Fruits" },
+      { id: "Drinks & Others", label: "Drinks & Others" }
+    ];
+    let activeCity = "";
+    let activeMarketId = "";
     let activeCategory = "all";
     let searchTerm = "";
 
-    if (!list || !itemsGrid || !filters || !citySelect) {
+    if (!selectionScreen || !storefront || !locationCards || !marketPicker || !comingSoon || !marketList || !offerStrip || !filters || !itemsGrid) {
       return;
     }
 
-    function availableCities() {
-      const payloadCities = safeArray(data.cities).map((city) => String(city.name || "")).filter(Boolean);
-      const marketCities = markets.map((market) => market.city).filter(Boolean);
-      return Array.from(new Set(payloadCities.concat(marketCities)));
+    function fallbackProducts() {
+      return [
+        { slug: "tomatoes", name: "Tomatoes", category: "Vegetables", unit: "per basket", price: 4000, tag: "Fresh" },
+        { slug: "pepper", name: "Pepper", category: "Vegetables", unit: "per paint bucket", price: 2500, tag: "Fresh" },
+        { slug: "onions", name: "Onions", category: "Vegetables", unit: "per paint bucket", price: 2800, tag: "Fresh" },
+        { slug: "rice", name: "Rice", category: "Grains & Rice", unit: "per paint bucket", price: 4500, tag: "Staple" },
+        { slug: "beans", name: "Beans", category: "Grains & Rice", unit: "per paint bucket", price: 3800, tag: "Staple" },
+        { slug: "garri", name: "Garri", category: "Grains & Rice", unit: "per paint bucket", price: 2200, tag: "Staple" },
+        { slug: "yam", name: "Yam", category: "Tubers", unit: "per tuber", price: 1800, tag: "Weekly essential" },
+        { slug: "plantain", name: "Plantain", category: "Fruits", unit: "per bunch", price: 4100, tag: "Fresh" },
+        { slug: "vegetable-oil", name: "Vegetable oil", category: "Oils & Seasoning", unit: "per bottle", price: 2300, tag: "Pantry" },
+        { slug: "crayfish", name: "Crayfish", category: "Meat & Fish", unit: "per cup", price: 1500, tag: "Soup ingredient" },
+        { slug: "stockfish", name: "Stockfish", category: "Meat & Fish", unit: "per piece", price: 3500, tag: "Soup ingredient" },
+        { slug: "chicken", name: "Chicken", category: "Meat & Fish", unit: "per kg", price: 4000, tag: "Protein" },
+        { slug: "beef", name: "Beef", category: "Meat & Fish", unit: "per kg", price: 7000, tag: "Protein" },
+        { slug: "fish", name: "Fish", category: "Meat & Fish", unit: "per kg", price: 4500, tag: "Fresh" },
+        { slug: "ugu", name: "Ugu", category: "Vegetables", unit: "per bunch", price: 500, tag: "Fresh" },
+        { slug: "okra", name: "Okra", category: "Vegetables", unit: "per bowl", price: 800, tag: "Fresh" },
+        { slug: "carrot", name: "Carrot", category: "Vegetables", unit: "per bunch", price: 1200, tag: "Fresh" },
+        { slug: "cabbage", name: "Cabbage", category: "Vegetables", unit: "per head", price: 1500, tag: "Fresh" },
+        { slug: "seasoning-cubes", name: "Seasoning cubes", category: "Oils & Seasoning", unit: "per pack", price: 900, tag: "Pantry" },
+        { slug: "salt", name: "Salt", category: "Oils & Seasoning", unit: "per pack", price: 500, tag: "Pantry" }
+      ].map((item) => ({ ...item, image: "", stockStatus: "in_stock", salePrice: null, regularPrice: item.price }));
     }
 
-    function filteredMarkets() {
-      const city = state.selectedCity;
-      if (!city) {
-        return markets;
+    function normalizeStoreCategory(category, productName) {
+      const text = `${category || ""} ${productName || ""}`.toLowerCase();
+      if (/(vegetable|tomato|pepper|onion|ugu|ugwu|okra|waterleaf|scent|carrot|cabbage)/.test(text)) {
+        return "Vegetables";
       }
-      return markets.filter((market) => market.city === city);
-    }
-
-    function marketCategories(market) {
-      const categories = Array.from(new Set(safeArray(market && market.items).map((item) => item.category))).filter(Boolean);
-      return ["all"].concat(categories);
-    }
-
-    function ensureSelectedMarket(filtered) {
-      const selected = filtered.find((market) => String(market.id) === String(state.selectedMarketId));
-      if (selected) {
-        return selected;
+      if (/(rice|grain|beans|garri|semo|flour|wheat|poundo)/.test(text)) {
+        return "Grains & Rice";
       }
-      const first = filtered[0] || markets[0] || null;
-      if (first) {
-        state.selectedMarketId = String(first.id);
-        writeStore(storageKeys.selectedMarketId, state.selectedMarketId);
+      if (/(meat|fish|beef|chicken|crayfish|stockfish|protein|seafood)/.test(text)) {
+        return "Meat & Fish";
       }
-      return first;
+      if (/(oil|season|maggi|knorr|salt|spice)/.test(text)) {
+        return "Oils & Seasoning";
+      }
+      if (/(yam|potato|tuber)/.test(text)) {
+        return "Tubers";
+      }
+      if (/(fruit|plantain|banana|apple|orange)/.test(text)) {
+        return "Fruits";
+      }
+      return "Drinks & Others";
     }
 
-    function render() {
-      if (!markets.length) {
-        list.innerHTML = emptyState("Markets will appear here when inventory is available.");
-        itemsGrid.innerHTML = emptyState("Products will appear here when a market is ready.");
+    function normalizeStoreItem(item) {
+      const regularPrice = Math.max(0, Number(item.regularPrice || item.price || 0));
+      const salePrice = item.salePrice != null && item.salePrice !== "" ? Math.max(0, Number(item.salePrice || 0)) : null;
+      const price = salePrice && salePrice < regularPrice ? salePrice : regularPrice;
+      return {
+        slug: String(item.slug || slugify(item.name || "ingredient")),
+        name: String(item.name || "Ingredient"),
+        category: normalizeStoreCategory(item.category, item.name),
+        originalCategory: String(item.category || ""),
+        unit: String(item.unit || "per unit"),
+        price,
+        regularPrice,
+        salePrice,
+        image: String(item.image || ""),
+        tag: String(item.tag || ""),
+        stockStatus: String(item.stockStatus || "in_stock")
+      };
+    }
+
+    function baseMarketProducts(marketName) {
+      const suffix = marketName === "Market B" ? 100 : marketName === "Market C" ? 200 : 0;
+      return fallbackProducts().map((item, index) => ({
+        ...item,
+        slug: `${item.slug}-${slugify(marketName)}`,
+        price: Math.max(100, Number(item.price || 0) + suffix + (index % 3) * 50),
+        regularPrice: Math.max(100, Number(item.regularPrice || item.price || 0) + suffix + (index % 3) * 50)
+      }));
+    }
+
+    function fallbackMarkets() {
+      return [
+        { id: 9001, name: "Market A", city: "Port Harcourt", country: "Nigeria", status: "Active", specialty: "Fresh staples, vegetables, and everyday food items.", items: baseMarketProducts("Market A") },
+        { id: 9002, name: "Market B", city: "Port Harcourt", country: "Nigeria", status: "Active", specialty: "Popular dry goods, grains, oils, and seasonings.", items: baseMarketProducts("Market B") },
+        { id: 9003, name: "Market C", city: "Port Harcourt", country: "Nigeria", status: "Active", specialty: "Fresh produce, fish, meat, and soup ingredients.", items: baseMarketProducts("Market C") }
+      ];
+    }
+
+    function marketSlug(market) {
+      return slugify(market && market.name ? market.name : "market");
+    }
+
+    function storefrontMarkets() {
+      const payloadMarkets = getMarkets()
+        .filter((market) => market.city === "Port Harcourt")
+        .map((market) => ({
+          ...market,
+          status: market.status === "Open" ? "Active" : (market.status || "Active"),
+          specialty: market.specialty || "Fresh market essentials.",
+          items: safeArray(market.items).map(normalizeStoreItem)
+        }));
+      const byName = new Map(payloadMarkets.map((market) => [String(market.name || "").toLowerCase(), market]));
+      fallbackMarkets().forEach((fallbackMarket) => {
+        const key = fallbackMarket.name.toLowerCase();
+        if (!byName.has(key)) {
+          byName.set(key, fallbackMarket);
+          return;
+        }
+        const existing = byName.get(key);
+        if (!safeArray(existing.items).length) {
+          existing.items = fallbackMarket.items;
+        }
+      });
+      return Array.from(byName.values()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    }
+
+    const markets = storefrontMarkets();
+
+    function selectedMarket() {
+      return markets.find((market) => String(market.id) === String(activeMarketId || state.selectedMarketId)) || null;
+    }
+
+    function setUrlState(city, market) {
+      if (!window.history || !window.history.replaceState) {
         return;
       }
+      const nextUrl = new URL(window.location.href);
+      if (city) {
+        nextUrl.searchParams.set("location", slugify(city));
+      } else {
+        nextUrl.searchParams.delete("location");
+      }
+      if (market) {
+        nextUrl.searchParams.set("market", marketSlug(market));
+      } else {
+        nextUrl.searchParams.delete("market");
+      }
+      window.history.replaceState({}, "", nextUrl.toString());
+    }
 
-      const filtered = filteredMarkets();
-      const selected = ensureSelectedMarket(filtered);
+    function clearStorefrontState() {
+      activeMarketId = "";
+      state.selectedMarketId = "";
+      writeStore(storageKeys.selectedMarketId, "");
+      activeCategory = "all";
+      searchTerm = "";
+      if (searchInput) {
+        searchInput.value = "";
+      }
+      setUrlState(activeCity, null);
+    }
 
-      citySelect.innerHTML = [`<option value="">All cities</option>`].concat(
-        availableCities().map((city) => `<option value="${escapeHtml(city)}"${city === state.selectedCity ? " selected" : ""}>${escapeHtml(city)}</option>`)
-      ).join("");
+    function selectCity(city) {
+      activeCity = city;
+      state.selectedCity = city;
+      writeStore(storageKeys.selectedCity, city);
+      clearStorefrontState();
+      renderSelection();
+    }
 
-      list.innerHTML = filtered.length ? filtered.map((market) => `
-        <article class="card market-card ${selected && market.id === selected.id ? "is-active" : ""}">
-          <h3>${escapeHtml(market.name)}</h3>
-          <p>${escapeHtml(market.specialty || "Fresh market essentials")}</p>
-          <div class="ingredient-meta">
-            <span class="pill-tag">${escapeHtml(market.city)}</span>
-            <span class="summary-muted">${escapeHtml(distanceCopy(market))}</span>
+    function openStorefront(market) {
+      if (!market) {
+        return;
+      }
+      activeCity = "Port Harcourt";
+      activeMarketId = String(market.id);
+      state.selectedCity = activeCity;
+      state.selectedMarketId = activeMarketId;
+      writeStore(storageKeys.selectedCity, activeCity);
+      writeStore(storageKeys.selectedMarketId, activeMarketId);
+      setSelectedMarket(activeMarketId);
+      setUrlState(activeCity, market);
+      activeCategory = "all";
+      searchTerm = "";
+      if (searchInput) {
+        searchInput.value = "";
+      }
+      renderStorefront();
+      storefront.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function comingSoonMarkup(city) {
+      const media = data.comingSoonMedia || { type: "none" };
+      let mediaMarkup = `
+        <div class="coming-soon-placeholder">
+          <span>CookOnline</span>
+          <strong>${escapeHtml(city)}</strong>
+          <small>Local-market ingredient shopping</small>
+        </div>`;
+      if (media.type === "image" && media.image) {
+        mediaMarkup = `<img class="coming-soon-media" src="${escapeHtml(media.image)}" alt="${escapeHtml(city)} coming soon banner">`;
+      }
+      if (media.type === "video" && media.video) {
+        mediaMarkup = `<video class="coming-soon-media" src="${escapeHtml(media.video)}" controls playsinline></video>`;
+      }
+      return `
+        <article class="coming-soon-card">
+          <div class="coming-soon-copy">
+            <p class="eyebrow">Coming soon</p>
+            <h2>CookOnline is coming soon to ${escapeHtml(city)}.</h2>
+            <p>We are preparing local-market ingredient shopping for your city.</p>
+            <a class="button button-primary" href="mailto:admin@cookonline.local?subject=${encodeURIComponent(`Notify me about CookOnline ${city}`)}">Notify Me</a>
           </div>
-          <button class="button ${selected && market.id === selected.id ? "button-primary" : "button-secondary"}" type="button" data-market-id="${escapeHtml(String(market.id))}">
-            ${selected && market.id === selected.id ? "Selected market" : "Choose market"}
-          </button>
-        </article>
-      `).join("") : emptyState("No markets match this city yet. Choose another city or browse all.");
+          <div class="coming-soon-media-card">${mediaMarkup}</div>
+        </article>`;
+    }
 
-      if (!selected) {
-        filters.innerHTML = "";
-        itemsGrid.innerHTML = emptyState("Choose a market to start browsing ingredients.");
+    function renderSelection() {
+      selectionScreen.hidden = false;
+      storefront.hidden = true;
+      if (mobileTrolley) {
+        mobileTrolley.hidden = true;
+      }
+
+      locationCards.querySelectorAll("[data-city-card]").forEach((card) => {
+        card.classList.toggle("is-active", card.dataset.cityCard === activeCity);
+      });
+
+      if (!activeCity) {
+        marketPicker.hidden = true;
+        comingSoon.hidden = true;
+        comingSoon.innerHTML = "";
         renderCartViews();
         return;
       }
 
-      const categories = marketCategories(selected);
-      filters.innerHTML = categories.map((category) => `
-        <button class="tab ${category === activeCategory ? "is-active" : ""}" type="button" data-market-category="${escapeHtml(category)}">
-          ${escapeHtml(category === "all" ? "All categories" : category)}
-        </button>
+      if (activeCity === "Lagos" || activeCity === "Abuja") {
+        marketPicker.hidden = true;
+        comingSoon.hidden = false;
+        comingSoon.innerHTML = comingSoonMarkup(activeCity);
+        renderCartViews();
+        return;
+      }
+
+      comingSoon.hidden = true;
+      comingSoon.innerHTML = "";
+      marketPicker.hidden = false;
+      marketList.innerHTML = markets.map((market) => `
+        <article class="market-shop-card">
+          <div class="market-shop-card__top">
+            <span class="status-pill">Active</span>
+            <span class="summary-muted">Port Harcourt</span>
+          </div>
+          <h3>${escapeHtml(market.name)}</h3>
+          <p>${escapeHtml(market.specialty || "Fresh market essentials.")}</p>
+          <button class="button button-primary button-full" type="button" data-shop-market="${escapeHtml(String(market.id))}">Shop this market</button>
+        </article>
       `).join("");
-
-      const visibleItems = selected.items.filter((item) => {
-        const matchesSearch = !searchTerm || item.name.toLowerCase().includes(searchTerm) || item.unit.toLowerCase().includes(searchTerm);
-        const matchesCategory = activeCategory === "all" || item.category === activeCategory;
-        return matchesSearch && matchesCategory;
-      });
-
-      itemsGrid.innerHTML = visibleItems.length ? visibleItems.map((item) => {
-        const cartSlug = `market-${selected.id}-${item.slug}`;
-        const quantity = getCartQuantity(cartSlug);
-        return `
-          <article class="card product-card">
-            <div class="ingredient-meta">
-              <span class="pill-tag">${escapeHtml(item.category)}</span>
-              <span class="summary-muted">${escapeHtml(item.unit)}</span>
-            </div>
-            <h3>${escapeHtml(item.name)}</h3>
-            <p>${money(item.price)}</p>
-            ${quantity ? `
-              <div class="cart-actions">
-                <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(cartSlug)}">-</button>
-                <span>${escapeHtml(String(quantity))}</span>
-                <button class="small-button" type="button" data-cart-action="increment" data-cart-slug="${escapeHtml(cartSlug)}">+</button>
-              </div>
-            ` : `
-              <button class="button button-primary" type="button" data-market-add="${escapeHtml(item.slug)}">Add to cart</button>
-            `}
-          </article>
-        `;
-      }).join("") : emptyState("No products match this search yet.");
-
       renderCartViews();
     }
 
-    pageRenderers.markets = render;
-    render();
+    function productImageMarkup(item) {
+      if (item.image) {
+        return `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">`;
+      }
+      return `<div class="product-image-placeholder"><span>${escapeHtml((item.name || "I").slice(0, 1).toUpperCase())}</span></div>`;
+    }
 
-    list.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-market-id]");
+    function visibleProducts(market) {
+      return safeArray(market && market.items).filter((item) => {
+        const haystack = `${item.name} ${item.unit} ${item.category} ${item.tag} ${market.name}`.toLowerCase();
+        const matchesSearch = !searchTerm || haystack.includes(searchTerm);
+        const matchesCategory = activeCategory === "all" || item.category === activeCategory;
+        return matchesSearch && matchesCategory;
+      });
+    }
+
+    function cartSlugFor(market, item) {
+      return `market-${market.id}-${item.slug}`;
+    }
+
+    function renderStorefront() {
+      const market = selectedMarket();
+      if (!market) {
+        renderSelection();
+        return;
+      }
+
+      selectionScreen.hidden = true;
+      storefront.hidden = false;
+      if (marketBadge) {
+        marketBadge.textContent = `Shopping in Port Harcourt • ${market.name}`;
+      }
+      if (productsHeading) {
+        productsHeading.textContent = `${market.name} shelves`;
+      }
+
+      offerStrip.innerHTML = offerTabs.map((label) => `<button class="grocery-offer-chip" type="button" data-offer-search="${escapeHtml(label)}">${escapeHtml(label)}</button>`).join("");
+      filters.innerHTML = categoryTabs.map((category) => `
+        <button class="tab ${category.id === activeCategory ? "is-active" : ""}" type="button" data-market-category="${escapeHtml(category.id)}">
+          ${escapeHtml(category.label)}
+        </button>
+      `).join("");
+
+      const products = visibleProducts(market);
+      itemsGrid.innerHTML = products.length ? products.map((item) => {
+        const cartSlug = cartSlugFor(market, item);
+        const quantity = getCartQuantity(cartSlug);
+        const outOfStock = item.stockStatus === "out_of_stock";
+        const hasSale = item.salePrice != null && item.salePrice > 0 && item.salePrice < item.regularPrice;
+        return `
+          <article class="market-product-card ${outOfStock ? "is-out" : ""} ${quantity ? "is-added" : ""}">
+            <div class="product-card__image">${productImageMarkup(item)}</div>
+            <div class="product-card__body">
+              <div class="product-card__badges">
+                <span class="pill-tag">${escapeHtml(item.tag || item.category)}</span>
+                <span class="status-pill ${outOfStock ? "status-pill--muted" : ""}">${outOfStock ? "Out of stock" : "Available"}</span>
+              </div>
+              <h3>${escapeHtml(item.name)}</h3>
+              <p class="summary-muted">${escapeHtml(market.name)} • ${escapeHtml(item.category)}</p>
+              <p class="summary-muted">${escapeHtml(item.unit)}</p>
+              <div class="product-price">
+                <strong>${money(item.price)}</strong>
+                ${hasSale ? `<span>${money(item.regularPrice)}</span>` : ""}
+              </div>
+              <div class="product-buy-row">
+                <div class="cart-actions product-stepper" aria-label="Quantity controls for ${escapeHtml(item.name)}">
+                  <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(cartSlug)}" ${quantity ? "" : "disabled"}>-</button>
+                  <span>${escapeHtml(String(quantity || 0))}</span>
+                  <button class="small-button" type="button" data-market-add="${escapeHtml(item.slug)}" ${outOfStock ? "disabled" : ""}>+</button>
+                </div>
+                <button class="button button-primary" type="button" data-market-add="${escapeHtml(item.slug)}" ${outOfStock ? "disabled" : ""}>${quantity ? "Added" : "Add"}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("") : emptyState("No ingredients match this search. Try another shelf or clear the search.");
+
+      renderMarketTrolley();
+      renderCartViews();
+    }
+
+    function renderMarketTrolley() {
+      const market = selectedMarket();
+      const marketCart = state.cart.filter((item) => !market || String(item.marketId) === String(market.id) || item.marketName === market.name);
+      const count = marketCart.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
+      const subtotal = marketCart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
+      const label = `${count} item${count === 1 ? "" : "s"}`;
+
+      if (trolleyCount) {
+        trolleyCount.textContent = label;
+      }
+      if (trolleyItems) {
+        trolleyItems.innerHTML = marketCart.length ? marketCart.map((item) => `
+          <article class="trolley-line">
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              <span>${escapeHtml(item.quantity || 1)} × ${money(item.price)} ${item.unit ? `• ${escapeHtml(item.unit)}` : ""}</span>
+            </div>
+            <div>
+              <strong>${money(Number(item.price || 0) * Number(item.quantity || 1))}</strong>
+              <button class="small-button" type="button" data-cart-action="remove" data-cart-slug="${escapeHtml(item.slug)}">×</button>
+            </div>
+          </article>
+        `).join("") : emptyState("Your trolley is empty. Add fresh ingredients from the shelves.");
+      }
+      if (trolleySummary) {
+        trolleySummary.innerHTML = `
+          <div class="summary-row"><span>Items</span><strong>${label}</strong></div>
+          <div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>
+          <div class="summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div>
+        `;
+      }
+      if (mobileTrolley) {
+        mobileTrolley.hidden = storefront.hidden || count === 0;
+        const countNode = mobileTrolley.querySelector(".market-mobile-trolley__count");
+        const totalNode = mobileTrolley.querySelector(".market-mobile-trolley__total");
+        if (countNode) {
+          countNode.textContent = label;
+        }
+        if (totalNode) {
+          totalNode.textContent = money(subtotal);
+        }
+      }
+    }
+
+    pageRenderers.markets = function () {
+      if (storefront.hidden) {
+        renderSelection();
+      } else {
+        renderStorefront();
+      }
+    };
+
+    locationCards.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-city-choice]");
       if (!button) {
         return;
       }
-      activeCategory = "all";
-      setSelectedMarket(button.dataset.marketId);
-      render();
+      selectCity(button.dataset.cityChoice || "");
+    });
+
+    marketList.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-shop-market]");
+      if (!button) {
+        return;
+      }
+      const market = markets.find((entry) => String(entry.id) === String(button.dataset.shopMarket));
+      openStorefront(market);
+    });
+
+    if (changeMarketButton) {
+      changeMarketButton.addEventListener("click", function () {
+        activeCity = "";
+        clearStorefrontState();
+        renderSelection();
+        selectionScreen.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    offerStrip.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-offer-search]");
+      if (!button || !searchInput) {
+        return;
+      }
+      const label = button.dataset.offerSearch || "";
+      if (/vegetable/i.test(label)) {
+        activeCategory = "Vegetables";
+        searchTerm = "";
+        searchInput.value = "";
+      } else if (/rice|grain/i.test(label)) {
+        activeCategory = "Grains & Rice";
+        searchTerm = "";
+        searchInput.value = "";
+      } else if (/meat|fish/i.test(label)) {
+        activeCategory = "Meat & Fish";
+        searchTerm = "";
+        searchInput.value = "";
+      } else {
+        activeCategory = "all";
+        searchTerm = label.toLowerCase().replace(/cookonline|local market|weekly/g, "").trim();
+        searchInput.value = searchTerm;
+      }
+      renderStorefront();
     });
 
     filters.addEventListener("click", function (event) {
@@ -1303,7 +1657,7 @@
         return;
       }
       activeCategory = button.dataset.marketCategory || "all";
-      render();
+      renderStorefront();
     });
 
     itemsGrid.addEventListener("click", function (event) {
@@ -1311,87 +1665,56 @@
       if (!addButton) {
         return;
       }
-      const selected = ensureSelectedMarket(filteredMarkets());
-      const item = selected ? selected.items.find((entry) => entry.slug === addButton.dataset.marketAdd) : null;
-      if (!selected || !item) {
+      const market = selectedMarket();
+      const item = market ? safeArray(market.items).find((entry) => entry.slug === addButton.dataset.marketAdd) : null;
+      if (!market || !item || item.stockStatus === "out_of_stock") {
         return;
       }
       addCartItem({
-        slug: `market-${selected.id}-${item.slug}`,
+        slug: cartSlugFor(market, item),
         name: item.name,
         price: item.price,
         quantity: 1,
         unit: item.unit,
         source: "market",
-        sourceLabel: selected.name,
-        marketId: selected.id,
-        marketName: selected.name
+        sourceLabel: market.name,
+        marketId: market.id,
+        marketName: market.name
       }, 1);
-      render();
-    });
-
-    citySelect.addEventListener("change", function () {
-      state.selectedCity = citySelect.value;
-      writeStore(storageKeys.selectedCity, state.selectedCity);
-      render();
+      renderStorefront();
     });
 
     if (searchInput) {
       searchInput.addEventListener("input", function () {
         searchTerm = String(searchInput.value || "").trim().toLowerCase();
-        render();
+        renderStorefront();
       });
     }
 
-    if (useLocationButton) {
-      useLocationButton.addEventListener("click", function () {
-        if (!("geolocation" in navigator)) {
-          if (statusNode) {
-            statusNode.textContent = "Location is unavailable in this browser. Choose a city manually instead.";
-          }
-          return;
+    if (mobileTrolley) {
+      mobileTrolley.addEventListener("click", function () {
+        const panel = document.querySelector(".grocery-trolley-panel");
+        if (panel) {
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-
-        navigator.geolocation.getCurrentPosition(function (position) {
-          state.userLocation = {
-            lat: Number(position.coords.latitude),
-            lng: Number(position.coords.longitude)
-          };
-          writeStore(storageKeys.userLocation, state.userLocation);
-          const nearest = markets.reduce((best, market) => {
-            if (market.lat == null || market.lng == null) {
-              return best;
-            }
-            const distance = haversineKm(state.userLocation.lat, state.userLocation.lng, market.lat, market.lng);
-            if (!best || distance < best.distance) {
-              return { market, distance };
-            }
-            return best;
-          }, null);
-
-          if (nearest && nearest.market) {
-            state.selectedCity = nearest.market.city;
-            state.selectedMarketId = String(nearest.market.id);
-            writeStore(storageKeys.selectedCity, state.selectedCity);
-            writeStore(storageKeys.selectedMarketId, state.selectedMarketId);
-            if (statusNode) {
-              statusNode.textContent = `Showing markets closest to ${nearest.market.city}.`;
-            }
-          } else if (statusNode) {
-            statusNode.textContent = "Location captured. Browse available markets below.";
-          }
-          render();
-        }, function () {
-          if (statusNode) {
-            statusNode.textContent = "Location was not shared. Choose a city manually instead.";
-          }
-        }, {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000
-        });
       });
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedLocation = params.get("location") || "";
+    const requestedMarket = params.get("market") || "";
+    if (requestedLocation === "port-harcourt" && requestedMarket) {
+      const requested = markets.find((market) => marketSlug(market) === requestedMarket);
+      if (requested) {
+        openStorefront(requested);
+        return;
+      }
+    }
+
+    activeCity = "";
+    state.selectedCity = "";
+    state.selectedMarketId = "";
+    renderSelection();
   }
 
   function initDietMealsPage() {
