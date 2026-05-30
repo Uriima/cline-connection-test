@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.5.1');
+define('COOKONLINE_TAFID_VERSION', '1.5.2');
 
 add_filter('pre_option_blogname', function () {
     return 'CookOnline by Tafid';
@@ -1435,7 +1435,7 @@ add_action('edit_user_profile', 'cookonline_tafid_render_customer_profile_meta')
 function cookonline_tafid_nav_items() {
     return array(
         'meals'    => __('Meals', 'cookonline-tafid'),
-        'markets'  => __('Markets', 'cookonline-tafid'),
+        'markets'  => __('Buy Ingredients', 'cookonline-tafid'),
         'partners' => __('Partners', 'cookonline-tafid'),
         'support'  => __('Support', 'cookonline-tafid'),
     );

@@ -1237,31 +1237,35 @@
       return;
     }
 
-    const selectionScreen = document.getElementById("marketSelectionScreen");
+    const locationScreen = document.getElementById("marketLocationScreen");
     const storefront = document.getElementById("marketStorefront");
-    const locationCards = document.getElementById("marketLocationCards");
+    const locationSelect = document.getElementById("marketLocationSelect");
+    const locationContinue = document.getElementById("marketLocationContinue");
+    const locationMessage = document.getElementById("marketLocationMessage");
     const marketPicker = document.getElementById("marketPickerPanel");
+    const backToLocationButton = document.getElementById("marketBackToLocation");
     const comingSoon = document.getElementById("marketComingSoon");
     const marketList = document.getElementById("marketList");
     const offerStrip = document.getElementById("marketOfferStrip");
     const filters = document.getElementById("marketCategoryFilters");
     const itemsGrid = document.getElementById("marketItems");
     const searchInput = document.getElementById("marketSearchInput");
+    const sortSelect = document.getElementById("marketSortSelect");
+    const availabilitySelect = document.getElementById("marketAvailabilitySelect");
     const changeMarketButton = document.getElementById("changeMarketButton");
     const marketBadge = document.getElementById("storefrontMarketBadge");
     const productsHeading = document.getElementById("marketProductsHeading");
+    const trolleyRoute = document.getElementById("marketTrolleyRoute");
     const trolleyItems = document.getElementById("marketTrolleyItems");
     const trolleySummary = document.getElementById("marketTrolleySummary");
     const trolleyCount = document.getElementById("marketTrolleyCount");
     const mobileTrolley = document.getElementById("marketMobileTrolley");
     const offerTabs = [
-      "Fresh vegetables",
-      "Rice & grains",
-      "Meat & fish",
-      "Pantry staples",
-      "CookOnline value picks",
-      "Local market deals",
-      "Weekly essentials"
+      "Fresh Market Picks",
+      "Weekly Essentials",
+      "Best Value",
+      "Local Staples",
+      "CookOnline Recommended"
     ];
     const categoryTabs = [
       { id: "all", label: "All" },
@@ -1271,40 +1275,60 @@
       { id: "Oils & Seasoning", label: "Oils & Seasoning" },
       { id: "Tubers", label: "Tubers" },
       { id: "Fruits", label: "Fruits" },
+      { id: "Pantry", label: "Pantry" },
       { id: "Drinks & Others", label: "Drinks & Others" }
     ];
     let activeCity = "";
     let activeMarketId = "";
     let activeCategory = "all";
     let searchTerm = "";
+    let sortMode = "featured";
+    let availabilityMode = "all";
 
-    if (!selectionScreen || !storefront || !locationCards || !marketPicker || !comingSoon || !marketList || !offerStrip || !filters || !itemsGrid) {
+    if (!locationScreen || !storefront || !locationSelect || !locationContinue || !marketPicker || !comingSoon || !marketList || !offerStrip || !filters || !itemsGrid) {
       return;
+    }
+
+    function fallbackImage(name, tone) {
+      const encodedName = encodeURIComponent(String(name || "Item"));
+      const color = encodeURIComponent(tone || "#f97316");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff7ed"/><stop offset="1" stop-color="${tone || "#fed7aa"}"/></linearGradient></defs><rect width="640" height="480" rx="42" fill="url(#g)"/><circle cx="504" cy="90" r="78" fill="${tone || "#f97316"}" opacity=".18"/><circle cx="120" cy="392" r="92" fill="${tone || "#f97316"}" opacity=".14"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="46" font-weight="800" fill="${tone || "#c2410c"}">${String(name || "Item").replace(/&/g, "&amp;")}</text><text x="50%" y="61%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#6b7280">CookOnline market pick</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg).replace(encodedName, encodedName).replace(color, color)}`;
     }
 
     function fallbackProducts() {
       return [
-        { slug: "tomatoes", name: "Tomatoes", category: "Vegetables", unit: "per basket", price: 4000, tag: "Fresh" },
-        { slug: "pepper", name: "Pepper", category: "Vegetables", unit: "per paint bucket", price: 2500, tag: "Fresh" },
-        { slug: "onions", name: "Onions", category: "Vegetables", unit: "per paint bucket", price: 2800, tag: "Fresh" },
-        { slug: "rice", name: "Rice", category: "Grains & Rice", unit: "per paint bucket", price: 4500, tag: "Staple" },
-        { slug: "beans", name: "Beans", category: "Grains & Rice", unit: "per paint bucket", price: 3800, tag: "Staple" },
-        { slug: "garri", name: "Garri", category: "Grains & Rice", unit: "per paint bucket", price: 2200, tag: "Staple" },
-        { slug: "yam", name: "Yam", category: "Tubers", unit: "per tuber", price: 1800, tag: "Weekly essential" },
-        { slug: "plantain", name: "Plantain", category: "Fruits", unit: "per bunch", price: 4100, tag: "Fresh" },
-        { slug: "vegetable-oil", name: "Vegetable oil", category: "Oils & Seasoning", unit: "per bottle", price: 2300, tag: "Pantry" },
-        { slug: "crayfish", name: "Crayfish", category: "Meat & Fish", unit: "per cup", price: 1500, tag: "Soup ingredient" },
-        { slug: "stockfish", name: "Stockfish", category: "Meat & Fish", unit: "per piece", price: 3500, tag: "Soup ingredient" },
-        { slug: "chicken", name: "Chicken", category: "Meat & Fish", unit: "per kg", price: 4000, tag: "Protein" },
-        { slug: "beef", name: "Beef", category: "Meat & Fish", unit: "per kg", price: 7000, tag: "Protein" },
-        { slug: "fish", name: "Fish", category: "Meat & Fish", unit: "per kg", price: 4500, tag: "Fresh" },
-        { slug: "ugu", name: "Ugu", category: "Vegetables", unit: "per bunch", price: 500, tag: "Fresh" },
-        { slug: "okra", name: "Okra", category: "Vegetables", unit: "per bowl", price: 800, tag: "Fresh" },
-        { slug: "carrot", name: "Carrot", category: "Vegetables", unit: "per bunch", price: 1200, tag: "Fresh" },
-        { slug: "cabbage", name: "Cabbage", category: "Vegetables", unit: "per head", price: 1500, tag: "Fresh" },
-        { slug: "seasoning-cubes", name: "Seasoning cubes", category: "Oils & Seasoning", unit: "per pack", price: 900, tag: "Pantry" },
-        { slug: "salt", name: "Salt", category: "Oils & Seasoning", unit: "per pack", price: 500, tag: "Pantry" }
-      ].map((item) => ({ ...item, image: "", stockStatus: "in_stock", salePrice: null, regularPrice: item.price }));
+        { slug: "tomatoes", name: "Basket Tomatoes", description: "Firm red tomatoes selected for stew, jollof rice, sauces, and everyday cooking.", category: "Vegetables", unit: "per basket", price: 4000, oldPrice: 4500, promoLabel: "Fresh pick", tag: "Fresh", tone: "#ef4444" },
+        { slug: "fresh-pepper", name: "Fresh Pepper", description: "Hot market pepper for Nigerian soups, stews, pepper sauce, and blends.", category: "Vegetables", unit: "per paint bucket", price: 2500, oldPrice: 2800, promoLabel: "Local deal", tag: "Fresh", tone: "#dc2626" },
+        { slug: "onions", name: "Red Onions", description: "Aromatic onions for rice, stew base, soups, sauces, and grilling.", category: "Vegetables", unit: "per paint bucket", price: 2800, oldPrice: null, promoLabel: "Weekly essential", tag: "Fresh", tone: "#a855f7" },
+        { slug: "rice", name: "Local Rice", description: "Everyday Nigerian rice suitable for jollof, white rice, fried rice, and family meals.", category: "Grains & Rice", unit: "per paint bucket", price: 4500, oldPrice: 5000, promoLabel: "Best value", tag: "Staple", tone: "#f59e0b" },
+        { slug: "beans", name: "Brown Beans", description: "Clean brown beans for porridge, moi moi, akara, and protein-rich family meals.", category: "Grains & Rice", unit: "per paint bucket", price: 3800, oldPrice: null, promoLabel: "Local staple", tag: "Staple", tone: "#92400e" },
+        { slug: "garri", name: "White Garri", description: "Crisp garri for drinking, eba, and quick household staples.", category: "Pantry", unit: "per paint bucket", price: 2200, oldPrice: 2500, promoLabel: "Pantry saver", tag: "Staple", tone: "#facc15" },
+        { slug: "yam", name: "Fresh Yam Tuber", description: "Good-size yam tuber for boiling, frying, porridge, or pounded yam prep.", category: "Tubers", unit: "per tuber", price: 1800, oldPrice: null, promoLabel: "Weekly essential", tag: "Fresh", tone: "#d97706" },
+        { slug: "plantain", name: "Ripe Plantain", description: "Sweet ripe plantain bunch for frying, roasting, boiling, or family breakfast plates.", category: "Fruits", unit: "per bunch", price: 4100, oldPrice: 4500, promoLabel: "Market favourite", tag: "Fresh", tone: "#eab308" },
+        { slug: "vegetable-oil", name: "Vegetable Oil", description: "Clear cooking oil for frying, stew preparation, and everyday kitchen use.", category: "Oils & Seasoning", unit: "per bottle", price: 2300, oldPrice: null, promoLabel: "Pantry staple", tag: "Pantry", tone: "#f97316" },
+        { slug: "crayfish", name: "Dried Crayfish", description: "Aromatic crayfish for soups, stews, sauces, and traditional seasoning depth.", category: "Meat & Fish", unit: "per cup", price: 1500, oldPrice: null, promoLabel: "Soup ingredient", tag: "Soup", tone: "#fb923c" },
+        { slug: "stockfish", name: "Stockfish Piece", description: "Firm stockfish pieces for traditional soups and rich Nigerian cooking.", category: "Meat & Fish", unit: "per piece", price: 3500, oldPrice: 3900, promoLabel: "Soup bundle", tag: "Soup", tone: "#94a3b8" },
+        { slug: "chicken", name: "Fresh Chicken", description: "Fresh chicken cuts for stew, soups, grilling, frying, and family meals.", category: "Meat & Fish", unit: "per kg", price: 4000, oldPrice: null, promoLabel: "Protein pick", tag: "Protein", tone: "#fca5a5" },
+        { slug: "beef", name: "Fresh Beef", description: "Market beef cuts for stew, soups, sauces, and weekend cooking.", category: "Meat & Fish", unit: "per kg", price: 7000, oldPrice: 7600, promoLabel: "Premium cut", tag: "Protein", tone: "#991b1b" },
+        { slug: "fresh-fish", name: "Fresh Fish", description: "Fresh fish suitable for pepper soup, stew, grilling, and local dishes.", category: "Meat & Fish", unit: "per kg", price: 4500, oldPrice: null, promoLabel: "Fresh catch", tag: "Fresh", tone: "#38bdf8" },
+        { slug: "ugu", name: "Ugu Leaves", description: "Fresh ugu bunches for vegetable soup, sauces, and nutrient-rich meals.", category: "Vegetables", unit: "per bunch", price: 500, oldPrice: null, promoLabel: "Fresh market pick", tag: "Fresh", tone: "#16a34a" },
+        { slug: "okra", name: "Fresh Okra", description: "Tender okra for okra soup, sauces, and quick vegetable meals.", category: "Vegetables", unit: "per bowl", price: 800, oldPrice: null, promoLabel: "Fresh pick", tag: "Fresh", tone: "#22c55e" },
+        { slug: "carrot", name: "Carrot Bunch", description: "Crunchy carrots for fried rice, salads, stews, and healthy snacks.", category: "Vegetables", unit: "per bunch", price: 1200, oldPrice: null, promoLabel: "Colourful veg", tag: "Fresh", tone: "#f97316" },
+        { slug: "cabbage", name: "Cabbage Head", description: "Fresh cabbage heads for salads, stir fry, fried rice, and sides.", category: "Vegetables", unit: "per head", price: 1500, oldPrice: 1700, promoLabel: "Fresh deal", tag: "Fresh", tone: "#86efac" },
+        { slug: "seasoning-cubes", name: "Seasoning Cubes", description: "Popular seasoning cubes for soups, stew bases, rice dishes, and everyday cooking.", category: "Oils & Seasoning", unit: "per pack", price: 900, oldPrice: null, promoLabel: "CookOnline recommended", tag: "Seasoning", tone: "#f97316" },
+        { slug: "salt", name: "Table Salt", description: "Essential kitchen salt for seasoning and daily cooking.", category: "Oils & Seasoning", unit: "per pack", price: 500, oldPrice: null, promoLabel: "Essential", tag: "Seasoning", tone: "#94a3b8" },
+        { slug: "palm-oil", name: "Palm Oil", description: "Rich red palm oil for soups, beans, sauces, and traditional Nigerian meals.", category: "Oils & Seasoning", unit: "per bottle", price: 1800, oldPrice: 2100, promoLabel: "Local staple", tag: "Staple", tone: "#ea580c" },
+        { slug: "egusi", name: "Ground Egusi", description: "Ground egusi for thick, flavourful soups and weekend family cooking.", category: "Pantry", unit: "per paint bucket", price: 6500, oldPrice: null, promoLabel: "Soup ingredient", tag: "Soup", tone: "#fde047" },
+        { slug: "ogbono", name: "Ogbono", description: "Quality ogbono for draw soup, paired with vegetables, fish, and meat.", category: "Pantry", unit: "per cup", price: 2000, oldPrice: null, promoLabel: "Soup ingredient", tag: "Soup", tone: "#a16207" },
+        { slug: "irish-potatoes", name: "Irish Potatoes", description: "Fresh Irish potatoes for porridge, fries, stews, and breakfast plates.", category: "Tubers", unit: "per basket", price: 3000, oldPrice: 3400, promoLabel: "Weekly essential", tag: "Fresh", tone: "#ca8a04" }
+      ].map((item) => ({
+        ...item,
+        image: fallbackImage(item.name, item.tone),
+        stockStatus: item.slug === "stockfish" ? "out_of_stock" : "in_stock",
+        salePrice: item.oldPrice && item.oldPrice > item.price ? item.price : null,
+        regularPrice: item.oldPrice && item.oldPrice > item.price ? item.oldPrice : item.price
+      }));
     }
 
     function normalizeStoreCategory(category, productName) {
@@ -1340,12 +1364,14 @@
         category: normalizeStoreCategory(item.category, item.name),
         originalCategory: String(item.category || ""),
         unit: String(item.unit || "per unit"),
+        description: String(item.description || "Fresh local-market ingredient selected for CookOnline shoppers."),
+        promoLabel: String(item.promoLabel || item.tag || "Market pick"),
         price,
         regularPrice,
         salePrice,
         image: String(item.image || ""),
         tag: String(item.tag || ""),
-        stockStatus: String(item.stockStatus || "in_stock")
+        stockStatus: String(item.stockStatus || item.availability || "in_stock")
       };
     }
 
@@ -1461,7 +1487,10 @@
     }
 
     function comingSoonMarkup(city) {
-      const media = data.comingSoonMedia || { type: "none" };
+      const sharedMedia = data.comingSoonMedia || { type: "none" };
+      const cityKey = slugify(city).replace(/-/g, "");
+      const cityMedia = sharedMedia.cities && sharedMedia.cities[cityKey] ? sharedMedia.cities[cityKey] : null;
+      const media = cityMedia && cityMedia.type !== "none" ? cityMedia : sharedMedia;
       let mediaMarkup = `
         <div class="coming-soon-placeholder">
           <span>CookOnline</span>
@@ -1478,25 +1507,27 @@
         <article class="coming-soon-card">
           <div class="coming-soon-copy">
             <p class="eyebrow">Coming soon</p>
-            <h2>CookOnline is coming soon to ${escapeHtml(city)}.</h2>
-            <p>We are preparing local-market ingredient shopping for your city.</p>
-            <a class="button button-primary" href="mailto:admin@cookonline.local?subject=${encodeURIComponent(`Notify me about CookOnline ${city}`)}">Notify Me</a>
+            <h2>CookOnline market shopping is coming soon to ${escapeHtml(city)}</h2>
+            <p>We are preparing selected local market access for your city.</p>
+            <div class="button-row">
+              <a class="button button-primary" href="mailto:admin@cookonline.local?subject=${encodeURIComponent(`Notify me about CookOnline ${city}`)}">Notify me</a>
+              <button class="button button-secondary" type="button" data-back-location="1">Back to location selection</button>
+            </div>
           </div>
           <div class="coming-soon-media-card">${mediaMarkup}</div>
         </article>`;
     }
 
     function renderSelection() {
-      selectionScreen.hidden = false;
+      locationScreen.hidden = false;
       storefront.hidden = true;
-      if (mobileTrolley) {
+
+    if (mobileTrolley) {
         mobileTrolley.hidden = true;
       }
-
-      locationCards.querySelectorAll("[data-city-card]").forEach((card) => {
-        card.classList.toggle("is-active", card.dataset.cityCard === activeCity);
-      });
-
+      if (locationSelect) {
+        locationSelect.value = activeCity || "";
+      }
       if (!activeCity) {
         marketPicker.hidden = true;
         comingSoon.hidden = true;
@@ -1504,27 +1535,27 @@
         renderCartViews();
         return;
       }
-
       if (activeCity === "Lagos" || activeCity === "Abuja") {
+        locationScreen.hidden = true;
         marketPicker.hidden = true;
         comingSoon.hidden = false;
         comingSoon.innerHTML = comingSoonMarkup(activeCity);
         renderCartViews();
         return;
       }
-
+      locationScreen.hidden = true;
       comingSoon.hidden = true;
       comingSoon.innerHTML = "";
       marketPicker.hidden = false;
       marketList.innerHTML = markets.map((market) => `
-        <article class="market-shop-card">
+        <article class="market-shop-card ${String(market.id) === String(activeMarketId) ? "is-active" : ""}">
           <div class="market-shop-card__top">
             <span class="status-pill">Active</span>
             <span class="summary-muted">Port Harcourt</span>
           </div>
           <h3>${escapeHtml(market.name)}</h3>
           <p>${escapeHtml(market.specialty || "Fresh market essentials.")}</p>
-          <button class="button button-primary button-full" type="button" data-shop-market="${escapeHtml(String(market.id))}">Shop this market</button>
+          <button class="button button-primary button-full" type="button" data-shop-market="${escapeHtml(String(market.id))}">Shop ${escapeHtml(market.name)}</button>
         </article>
       `).join("");
       renderCartViews();
@@ -1538,12 +1569,23 @@
     }
 
     function visibleProducts(market) {
-      return safeArray(market && market.items).filter((item) => {
-        const haystack = `${item.name} ${item.unit} ${item.category} ${item.tag} ${market.name}`.toLowerCase();
+      const products = safeArray(market && market.items).filter((item) => {
+        const haystack = `${item.name} ${item.unit} ${item.category} ${item.tag} ${item.description} ${item.promoLabel} ${market.name}`.toLowerCase();
         const matchesSearch = !searchTerm || haystack.includes(searchTerm);
         const matchesCategory = activeCategory === "all" || item.category === activeCategory;
-        return matchesSearch && matchesCategory;
+        const matchesAvailability = availabilityMode === "all" || item.stockStatus === availabilityMode;
+        return matchesSearch && matchesCategory && matchesAvailability;
       });
+      if (sortMode === "name") {
+        return products.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      if (sortMode === "price_asc") {
+        return products.sort((a, b) => a.price - b.price);
+      }
+      if (sortMode === "price_desc") {
+        return products.sort((a, b) => b.price - a.price);
+      }
+      return products;
     }
 
     function cartSlugFor(market, item) {
@@ -1557,7 +1599,7 @@
         return;
       }
 
-      selectionScreen.hidden = true;
+      locationScreen.hidden = true;
       storefront.hidden = false;
       if (marketBadge) {
         marketBadge.textContent = `Shopping in Port Harcourt • ${market.name}`;
@@ -1566,6 +1608,12 @@
         productsHeading.textContent = `${market.name} shelves`;
       }
 
+      if (sortSelect) {
+        sortSelect.value = sortMode;
+      }
+      if (availabilitySelect) {
+        availabilitySelect.value = availabilityMode;
+      }
       offerStrip.innerHTML = offerTabs.map((label) => `<button class="grocery-offer-chip" type="button" data-offer-search="${escapeHtml(label)}">${escapeHtml(label)}</button>`).join("");
       filters.innerHTML = categoryTabs.map((category) => `
         <button class="tab ${category.id === activeCategory ? "is-active" : ""}" type="button" data-market-category="${escapeHtml(category.id)}">
@@ -1584,10 +1632,12 @@
             <div class="product-card__image">${productImageMarkup(item)}</div>
             <div class="product-card__body">
               <div class="product-card__badges">
-                <span class="pill-tag">${escapeHtml(item.tag || item.category)}</span>
+                <span class="pill-tag">${escapeHtml(item.promoLabel || item.tag || item.category)}</span>
                 <span class="status-pill ${outOfStock ? "status-pill--muted" : ""}">${outOfStock ? "Out of stock" : "Available"}</span>
               </div>
+              <div class="product-rating" aria-label="Quality indicator">★ ★ ★ ★ <span>Market checked</span></div>
               <h3>${escapeHtml(item.name)}</h3>
+              <p class="product-description">${escapeHtml(item.description || "Fresh local-market ingredient selected for CookOnline shoppers.")}</p>
               <p class="summary-muted">${escapeHtml(market.name)} • ${escapeHtml(item.category)}</p>
               <p class="summary-muted">${escapeHtml(item.unit)}</p>
               <div class="product-price">
@@ -1619,6 +1669,12 @@
 
       if (trolleyCount) {
         trolleyCount.textContent = label;
+      }
+      if (trolleyRoute) {
+        trolleyRoute.innerHTML = market ? `
+          <div class="summary-row"><span>Location</span><strong>Port Harcourt</strong></div>
+          <div class="summary-row"><span>Market</span><strong>${escapeHtml(market.name)}</strong></div>
+        ` : emptyState("Select a Port Harcourt market to start shopping.");
       }
       if (trolleyItems) {
         trolleyItems.innerHTML = marketCart.length ? marketCart.map((item) => `
@@ -1662,12 +1718,36 @@
       }
     };
 
-    locationCards.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-city-choice]");
+    locationContinue.addEventListener("click", function () {
+      const city = locationSelect ? String(locationSelect.value || "") : "";
+      if (!city) {
+        if (locationMessage) {
+          locationMessage.textContent = "Please choose Port Harcourt, Lagos, or Abuja to continue.";
+        }
+        return;
+      }
+      if (locationMessage) {
+        locationMessage.textContent = "";
+      }
+      selectCity(city);
+    });
+
+    if (backToLocationButton) {
+      backToLocationButton.addEventListener("click", function () {
+        activeCity = "";
+        clearStorefrontState();
+        renderSelection();
+      });
+    }
+
+    comingSoon.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-back-location]");
       if (!button) {
         return;
       }
-      selectCity(button.dataset.cityChoice || "");
+      activeCity = "";
+      clearStorefrontState();
+      renderSelection();
     });
 
     marketList.addEventListener("click", function (event) {
@@ -1684,7 +1764,7 @@
         activeCity = "";
         clearStorefrontState();
         renderSelection();
-        selectionScreen.scrollIntoView({ behavior: "smooth", block: "start" });
+        locationScreen.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
@@ -1694,23 +1774,19 @@
         return;
       }
       const label = button.dataset.offerSearch || "";
-      if (/vegetable/i.test(label)) {
-        activeCategory = "Vegetables";
-        searchTerm = "";
-        searchInput.value = "";
-      } else if (/rice|grain/i.test(label)) {
-        activeCategory = "Grains & Rice";
-        searchTerm = "";
-        searchInput.value = "";
-      } else if (/meat|fish/i.test(label)) {
-        activeCategory = "Meat & Fish";
-        searchTerm = "";
-        searchInput.value = "";
+      activeCategory = "all";
+      if (/fresh/i.test(label)) {
+        searchTerm = "fresh";
+      } else if (/weekly/i.test(label)) {
+        searchTerm = "weekly essential";
+      } else if (/value/i.test(label)) {
+        searchTerm = "best value";
+      } else if (/staple/i.test(label)) {
+        searchTerm = "staple";
       } else {
-        activeCategory = "all";
-        searchTerm = label.toLowerCase().replace(/cookonline|local market|weekly/g, "").trim();
-        searchInput.value = searchTerm;
+        searchTerm = "recommended";
       }
+      searchInput.value = searchTerm;
       renderStorefront();
     });
 
@@ -1754,6 +1830,20 @@
       });
     }
 
+    if (sortSelect) {
+      sortSelect.addEventListener("change", function () {
+        sortMode = sortSelect.value || "featured";
+        renderStorefront();
+      });
+    }
+
+    if (availabilitySelect) {
+      availabilitySelect.addEventListener("change", function () {
+        availabilityMode = availabilitySelect.value || "all";
+        renderStorefront();
+      });
+    }
+
     if (mobileTrolley) {
       mobileTrolley.addEventListener("click", function () {
         const panel = document.querySelector(".grocery-trolley-panel");
@@ -1777,6 +1867,9 @@
     activeCity = "";
     state.selectedCity = "";
     state.selectedMarketId = "";
+    if (locationSelect) {
+      locationSelect.value = "";
+    }
     renderSelection();
   }
 

@@ -105,14 +105,15 @@ function cookonline_tafid_product_meta_fields() {
     return array(
         'sku' => array('label' => __('SKU / code', 'cookonline-tafid'), 'type' => 'text', 'default' => ''),
         'category' => array('label' => __('Category', 'cookonline-tafid'), 'type' => 'text', 'default' => 'Rice & Grains'),
+        'description' => array('label' => __('Product description', 'cookonline-tafid'), 'type' => 'textarea', 'default' => ''),
         'market_id' => array('label' => __('Market', 'cookonline-tafid'), 'type' => 'market', 'default' => ''),
         'city' => array('label' => __('City / location', 'cookonline-tafid'), 'type' => 'text', 'default' => 'Port Harcourt'),
         'unit_size' => array('label' => __('Unit / size', 'cookonline-tafid'), 'type' => 'text', 'default' => ''),
         'price' => array('label' => __('Price', 'cookonline-tafid'), 'type' => 'number', 'default' => ''),
-        'sale_price' => array('label' => __('Sale price (optional)', 'cookonline-tafid'), 'type' => 'number', 'default' => ''),
+        'sale_price' => array('label' => __('Old price (optional)', 'cookonline-tafid'), 'type' => 'number', 'default' => ''),
         'image' => array('label' => __('Product image URL (optional)', 'cookonline-tafid'), 'type' => 'url', 'default' => ''),
-        'tag' => array('label' => __('Label / tag (optional)', 'cookonline-tafid'), 'type' => 'text', 'default' => ''),
-        'stock_status' => array('label' => __('Stock status', 'cookonline-tafid'), 'type' => 'select', 'default' => 'in_stock', 'options' => array('in_stock' => __('In stock', 'cookonline-tafid'), 'out_of_stock' => __('Out of stock', 'cookonline-tafid'))),
+        'tag' => array('label' => __('Promo label (optional)', 'cookonline-tafid'), 'type' => 'text', 'default' => ''),
+        'stock_status' => array('label' => __('Availability', 'cookonline-tafid'), 'type' => 'select', 'default' => 'in_stock', 'options' => array('in_stock' => __('In stock', 'cookonline-tafid'), 'out_of_stock' => __('Out of stock', 'cookonline-tafid'))),
         'active' => array('label' => __('Active publicly', 'cookonline-tafid'), 'type' => 'select', 'default' => '1', 'options' => array('1' => __('Active', 'cookonline-tafid'), '0' => __('Inactive', 'cookonline-tafid'))),
         'display_order' => array('label' => __('Display order', 'cookonline-tafid'), 'type' => 'number', 'default' => 10),
     );
@@ -271,11 +272,15 @@ function cookonline_tafid_marketplace_payload() {
                 'sku' => (string) get_post_meta($product->ID, '_cookonline_sku', true),
                 'name' => get_the_title($product),
                 'unit' => (string) get_post_meta($product->ID, '_cookonline_unit_size', true),
+                'description' => (string) get_post_meta($product->ID, '_cookonline_description', true),
                 'price' => $price,
+                'oldPrice' => is_numeric($sale_price) ? (float) $sale_price : null,
                 'salePrice' => is_numeric($sale_price) ? (float) $sale_price : null,
                 'category' => (string) get_post_meta($product->ID, '_cookonline_category', true),
                 'image' => $image ?: ($thumb ?: ''),
+                'promoLabel' => (string) get_post_meta($product->ID, '_cookonline_tag', true),
                 'tag' => (string) get_post_meta($product->ID, '_cookonline_tag', true),
+                'availability' => in_array($stock_status, array('in_stock', 'out_of_stock'), true) ? $stock_status : 'in_stock',
                 'stockStatus' => in_array($stock_status, array('in_stock', 'out_of_stock'), true) ? $stock_status : 'in_stock',
             );
         }
@@ -397,25 +402,44 @@ function cookonline_tafid_seed_products() {
 }
 
 function cookonline_tafid_upsert_product_by_sku($row) {
+    $product_name = sanitize_text_field($row['product_name'] ?? '');
+    if (!$product_name) {
+        return new WP_Error('missing_name', __('Missing product name.', 'cookonline-tafid'));
+    }
+
+    $market_id = absint($row['market_id'] ?? 0);
     $sku = sanitize_text_field($row['sku'] ?? '');
     if (!$sku) {
-        return new WP_Error('missing_sku', __('Missing SKU.', 'cookonline-tafid'));
+        $sku = sanitize_title($product_name . '-' . $market_id);
     }
+
     $existing = get_posts(array(
         'post_type' => 'cookonline_product',
         'post_status' => 'any',
-        'meta_key' => '_cookonline_sku',
-        'meta_value' => $sku,
+        'meta_query' => array(
+            array('key' => '_cookonline_sku', 'value' => $sku),
+        ),
         'posts_per_page' => 1,
     ));
+
+    if (!$existing && $market_id) {
+        $existing = get_posts(array(
+            'post_type' => 'cookonline_product',
+            'post_status' => 'any',
+            'title' => $product_name,
+            'meta_query' => array(
+                array('key' => '_cookonline_market_id', 'value' => (string) $market_id),
+            ),
+            'posts_per_page' => 1,
+        ));
+    }
+
     $post_data = array(
         'post_type' => 'cookonline_product',
         'post_status' => 'publish',
-        'post_title' => sanitize_text_field($row['product_name'] ?? ''),
+        'post_title' => $product_name,
     );
-    if (!$post_data['post_title']) {
-        return new WP_Error('missing_name', __('Missing product name.', 'cookonline-tafid'));
-    }
+
     if ($existing) {
         $post_data['ID'] = $existing[0]->ID;
         $product_id = wp_update_post($post_data, true);
@@ -427,17 +451,25 @@ function cookonline_tafid_upsert_product_by_sku($row) {
     if (is_wp_error($product_id)) {
         return $product_id;
     }
+
+    $availability = $row['availability'] ?? ($row['stock_status'] ?? 'in_stock');
+    $old_price = $row['old_price'] ?? ($row['sale_price'] ?? '');
+    $promo_label = $row['promo_label'] ?? ($row['tag'] ?? '');
+    $location = $row['location'] ?? ($row['city'] ?? 'Port Harcourt');
+    $unit = $row['unit'] ?? ($row['unit_size'] ?? '');
+
     $meta = array(
         'sku' => $sku,
         'category' => sanitize_text_field($row['category'] ?? ''),
-        'market_id' => (string) absint($row['market_id'] ?? 0),
-        'city' => sanitize_text_field($row['city'] ?? 'Port Harcourt'),
-        'unit_size' => sanitize_text_field($row['unit_size'] ?? ''),
+        'description' => sanitize_textarea_field($row['description'] ?? ''),
+        'market_id' => (string) $market_id,
+        'city' => sanitize_text_field($location),
+        'unit_size' => sanitize_text_field($unit),
         'price' => is_numeric($row['price'] ?? '') ? (string) (float) $row['price'] : '0',
-        'sale_price' => is_numeric($row['sale_price'] ?? '') ? (string) (float) $row['sale_price'] : '',
+        'sale_price' => is_numeric($old_price) ? (string) (float) $old_price : '',
         'image' => esc_url_raw($row['image_url'] ?? ($row['image'] ?? '')),
-        'tag' => sanitize_text_field($row['tag'] ?? ''),
-        'stock_status' => in_array(($row['stock_status'] ?? 'in_stock'), array('in_stock', 'out_of_stock'), true) ? $row['stock_status'] : 'in_stock',
+        'tag' => sanitize_text_field($promo_label),
+        'stock_status' => in_array($availability, array('in_stock', 'out_of_stock'), true) ? $availability : 'in_stock',
         'active' => in_array((string) ($row['active'] ?? '1'), array('1', '0'), true) ? (string) $row['active'] : '1',
         'display_order' => is_numeric($row['display_order'] ?? '') ? (string) (int) $row['display_order'] : '10',
     );
@@ -448,17 +480,20 @@ function cookonline_tafid_upsert_product_by_sku($row) {
 }
 
 function cookonline_tafid_csv_columns() {
-    return array('sku', 'product_name', 'category', 'city', 'market_name', 'unit_size', 'price', 'sale_price', 'stock_status', 'active', 'display_order', 'image_url', 'tag');
+    return array('product_name', 'description', 'category', 'location', 'market', 'unit', 'price', 'old_price', 'promo_label', 'availability', 'image_url', 'active');
 }
 
 function cookonline_tafid_csv_template_rows() {
     return array(
-        array('PH-TOMATO-001', 'Tomatoes', 'Tomatoes & Pepper', 'Port Harcourt', 'Market A', '1 basket', '4000', '', 'in_stock', '1', '10', '', 'Fresh'),
-        array('PH-PEPPER-001', 'Pepper', 'Tomatoes & Pepper', 'Port Harcourt', 'Market A', '1 paint bucket', '2500', '', 'in_stock', '1', '20', '', 'Fresh'),
-        array('PH-YAM-001', 'Yam', 'Tubers', 'Port Harcourt', 'Market A', '1 tuber', '1800', '', 'in_stock', '1', '30', '', 'Staple'),
-        array('PH-GARRI-001', 'Garri', 'Grains & Staples', 'Port Harcourt', 'Market B', '1 paint bucket', '2200', '', 'in_stock', '1', '40', '', 'Staple'),
-        array('PH-CRAYFISH-001', 'Crayfish', 'Seafood & Proteins', 'Port Harcourt', 'Market C', '1 cup', '1500', '', 'in_stock', '1', '50', '', 'Soup ingredient'),
+        array('Basket Tomatoes', 'Firm red tomatoes for stew and jollof rice.', 'Vegetables', 'Port Harcourt', 'Market A', 'per basket', '4000', '4500', 'Fresh Market Picks', 'in_stock', '', '1'),
+        array('Fresh Pepper', 'Hot pepper for soups, stews, and sauces.', 'Vegetables', 'Port Harcourt', 'Market A', 'per paint bucket', '2500', '', 'Local Staples', 'in_stock', '', '1'),
+        array('Local Rice', 'Everyday Nigerian rice for family meals.', 'Grains & Rice', 'Port Harcourt', 'Market B', 'per paint bucket', '4500', '5000', 'Best Value', 'in_stock', '', '1'),
+        array('Dried Crayfish', 'Aromatic crayfish for soups and stews.', 'Meat & Fish', 'Port Harcourt', 'Market C', 'per cup', '1500', '', 'Soup ingredient', 'in_stock', '', '1'),
     );
+}
+
+function cookonline_tafid_legacy_csv_columns() {
+    return array('sku', 'product_name', 'category', 'city', 'market_name', 'unit_size', 'price', 'sale_price', 'stock_status', 'active', 'display_order', 'image_url', 'tag');
 }
 
 add_action('admin_post_cookonline_download_product_csv_template', function () {
@@ -513,7 +548,7 @@ function cookonline_tafid_bulk_import_page() {
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('CookOnline Bulk Import', 'cookonline-tafid'); ?></h1>
-        <p><?php esc_html_e('Download the CSV template, upload edited rows, preview them, then apply creates or updates by SKU.', 'cookonline-tafid'); ?></p>
+        <p><?php esc_html_e('Download the CSV template, upload edited rows, preview them, then apply creates or updates by product name and market.', 'cookonline-tafid'); ?></p>
         <p><a class="button button-primary" href="<?php echo esc_url($download_url); ?>"><?php esc_html_e('Download CSV template', 'cookonline-tafid'); ?></a></p>
         <?php foreach ($messages as $message) : ?>
             <div class="notice notice-<?php echo 'error' === $message['type'] ? 'error' : 'success'; ?> is-dismissible"><p><?php echo esc_html($message['text']); ?></p></div>
@@ -528,9 +563,9 @@ function cookonline_tafid_bulk_import_page() {
         </form>
         <?php if ($preview) : ?>
             <h2><?php esc_html_e('Preview', 'cookonline-tafid'); ?></h2>
-            <table class="widefat striped"><thead><tr><th><?php esc_html_e('Row', 'cookonline-tafid'); ?></th><th><?php esc_html_e('SKU', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Product', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Market', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Status', 'cookonline-tafid'); ?></th></tr></thead><tbody>
+            <table class="widefat striped"><thead><tr><th><?php esc_html_e('Row', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Product', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Category', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Market', 'cookonline-tafid'); ?></th><th><?php esc_html_e('Status', 'cookonline-tafid'); ?></th></tr></thead><tbody>
                 <?php foreach ($preview['rows'] as $row) : ?>
-                    <tr><td><?php echo esc_html($row['row_number']); ?></td><td><?php echo esc_html($row['sku']); ?></td><td><?php echo esc_html($row['product_name']); ?></td><td><?php echo esc_html($row['market_name']); ?></td><td><?php echo esc_html($row['valid'] ? __('Ready', 'cookonline-tafid') : implode('; ', $row['errors'])); ?></td></tr>
+                    <tr><td><?php echo esc_html($row['row_number']); ?></td><td><?php echo esc_html($row['product_name']); ?></td><td><?php echo esc_html($row['category'] ?? ''); ?></td><td><?php echo esc_html($row['market'] ?? ($row['market_name'] ?? '')); ?></td><td><?php echo esc_html($row['valid'] ? __('Ready', 'cookonline-tafid') : implode('; ', $row['errors'])); ?></td></tr>
                 <?php endforeach; ?>
             </tbody></table>
             <form method="post">
@@ -562,10 +597,13 @@ function cookonline_tafid_parse_import_upload() {
     }
     $header = fgetcsv($handle);
     $expected = cookonline_tafid_csv_columns();
-    if (!$header || array_map('trim', $header) !== $expected) {
+    $legacy = cookonline_tafid_legacy_csv_columns();
+    $header = $header ? array_map('trim', $header) : array();
+    if (!$header || ($header !== $expected && $header !== $legacy)) {
         fclose($handle);
         return new WP_Error('bad_header', __('CSV columns do not match the template.', 'cookonline-tafid'));
     }
+    $expected = $header;
     $rows = array();
     $row_number = 1;
     while (($values = fgetcsv($handle)) !== false) {
@@ -580,29 +618,39 @@ function cookonline_tafid_parse_import_upload() {
 
 function cookonline_tafid_validate_import_row($row, $row_number) {
     $clean = array('row_number' => $row_number, 'errors' => array());
-    foreach (cookonline_tafid_csv_columns() as $column) {
+    foreach (array_keys($row) as $column) {
         $clean[$column] = 'image_url' === $column ? esc_url_raw($row[$column] ?? '') : sanitize_text_field($row[$column] ?? '');
     }
-    foreach (array('sku', 'product_name', 'category', 'city', 'market_name', 'unit_size', 'price', 'stock_status', 'active') as $required) {
-        if ('' === $clean[$required]) {
+
+    if (isset($clean['city']) || isset($clean['market_name'])) {
+        $clean['location'] = sanitize_text_field($clean['city'] ?? '');
+        $clean['market'] = sanitize_text_field($clean['market_name'] ?? '');
+        $clean['unit'] = sanitize_text_field($clean['unit_size'] ?? '');
+        $clean['old_price'] = sanitize_text_field($clean['sale_price'] ?? '');
+        $clean['promo_label'] = sanitize_text_field($clean['tag'] ?? '');
+        $clean['availability'] = sanitize_text_field($clean['stock_status'] ?? 'in_stock');
+    }
+
+    foreach (array('product_name', 'description', 'category', 'location', 'market', 'unit', 'price', 'availability', 'active') as $required) {
+        if ('' === ($clean[$required] ?? '')) {
             $clean['errors'][] = sprintf(__('Missing %s', 'cookonline-tafid'), $required);
         }
     }
-    if ('' !== $clean['price'] && !is_numeric($clean['price'])) {
+    if ('' !== ($clean['price'] ?? '') && !is_numeric($clean['price'])) {
         $clean['errors'][] = __('Price must be numeric.', 'cookonline-tafid');
     }
-    if ('' !== $clean['sale_price'] && !is_numeric($clean['sale_price'])) {
-        $clean['errors'][] = __('Sale price must be numeric.', 'cookonline-tafid');
+    if ('' !== ($clean['old_price'] ?? '') && !is_numeric($clean['old_price'])) {
+        $clean['errors'][] = __('Old price must be numeric.', 'cookonline-tafid');
     }
-    if (!in_array($clean['stock_status'], array('in_stock', 'out_of_stock'), true)) {
-        $clean['errors'][] = __('Stock status must be in_stock or out_of_stock.', 'cookonline-tafid');
+    if (!in_array(($clean['availability'] ?? ''), array('in_stock', 'out_of_stock'), true)) {
+        $clean['errors'][] = __('Availability must be in_stock or out_of_stock.', 'cookonline-tafid');
     }
-    if (!in_array($clean['active'], array('1', '0'), true)) {
+    if (!in_array((string) ($clean['active'] ?? ''), array('1', '0'), true)) {
         $clean['errors'][] = __('Active must be 1 or 0.', 'cookonline-tafid');
     }
-    $market = cookonline_tafid_get_market_by_name($clean['market_name'], $clean['city']);
+    $market = cookonline_tafid_get_market_by_name($clean['market'] ?? '', $clean['location'] ?? '');
     if (!$market) {
-        $clean['errors'][] = __('Market does not exist for this city.', 'cookonline-tafid');
+        $clean['errors'][] = __('Market does not exist for this location.', 'cookonline-tafid');
     } else {
         $clean['market_id'] = $market->ID;
     }
@@ -658,15 +706,59 @@ add_action('customize_register', function ($wp_customize) {
         'label' => __('Coming Soon banner video URL', 'cookonline-tafid'),
         'type' => 'url',
     ));
+
+
+    foreach (array('lagos' => __('Lagos', 'cookonline-tafid'), 'abuja' => __('Abuja', 'cookonline-tafid')) as $city_key => $city_label) {
+        $wp_customize->add_setting('cookonline_tafid_coming_soon_' . $city_key . '_media_type', array(
+            'default' => 'none',
+            'sanitize_callback' => function ($value) {
+                $value = sanitize_text_field((string) $value);
+                return in_array($value, array('none', 'image', 'video'), true) ? $value : 'none';
+            },
+        ));
+        $wp_customize->add_control('cookonline_tafid_coming_soon_' . $city_key . '_media_type', array(
+            'section' => 'cookonline_tafid_coming_soon_media',
+            'label' => sprintf(__('%s media type', 'cookonline-tafid'), $city_label),
+            'type' => 'select',
+            'choices' => array('none' => __('Use shared/fallback', 'cookonline-tafid'), 'image' => __('Image', 'cookonline-tafid'), 'video' => __('Video URL', 'cookonline-tafid')),
+        ));
+        $wp_customize->add_setting('cookonline_tafid_coming_soon_' . $city_key . '_image', array('default' => '', 'sanitize_callback' => 'absint'));
+        $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize, 'cookonline_tafid_coming_soon_' . $city_key . '_image', array(
+            'section' => 'cookonline_tafid_coming_soon_media',
+            'label' => sprintf(__('%s banner image', 'cookonline-tafid'), $city_label),
+            'mime_type' => 'image',
+        )));
+        $wp_customize->add_setting('cookonline_tafid_coming_soon_' . $city_key . '_video_url', array('default' => '', 'sanitize_callback' => 'esc_url_raw'));
+        $wp_customize->add_control('cookonline_tafid_coming_soon_' . $city_key . '_video_url', array(
+            'section' => 'cookonline_tafid_coming_soon_media',
+            'label' => sprintf(__('%s banner video URL', 'cookonline-tafid'), $city_label),
+            'type' => 'url',
+        ));
+    }
 });
 
 function cookonline_tafid_coming_soon_media_payload() {
     $type = get_theme_mod('cookonline_tafid_coming_soon_media_type', 'none');
     $image = get_theme_mod('cookonline_tafid_coming_soon_banner_image');
     $image_url = $image ? wp_get_attachment_image_url((int) $image, 'large') : '';
-    return array(
+    $shared = array(
         'type' => in_array($type, array('none', 'image', 'video'), true) ? $type : 'none',
         'image' => $image_url ?: '',
         'video' => esc_url_raw((string) get_theme_mod('cookonline_tafid_coming_soon_video_url', '')),
     );
+
+    $cities = array();
+    foreach (array('lagos', 'abuja') as $city_key) {
+        $city_type = get_theme_mod('cookonline_tafid_coming_soon_' . $city_key . '_media_type', 'none');
+        $city_image = get_theme_mod('cookonline_tafid_coming_soon_' . $city_key . '_image');
+        $city_image_url = $city_image ? wp_get_attachment_image_url((int) $city_image, 'large') : '';
+        $cities[$city_key] = array(
+            'type' => in_array($city_type, array('none', 'image', 'video'), true) ? $city_type : 'none',
+            'image' => $city_image_url ?: '',
+            'video' => esc_url_raw((string) get_theme_mod('cookonline_tafid_coming_soon_' . $city_key . '_video_url', '')),
+        );
+    }
+
+    $shared['cities'] = $cities;
+    return $shared;
 }

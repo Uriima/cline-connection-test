@@ -1903,3 +1903,117 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Signup-style location selector and enhanced grocery merchandising */
+.market-location-screen {
+  min-height: min(720px, calc(100vh - 160px));
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem) 0;
+}
+
+.market-location-screen[hidden] {
+  display: none !important;
+}
+
+.market-location-card {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 24px 64px rgba(31, 31, 31, 0.1);
+  text-align: left;
+}
+
+.market-location-card h1 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.market-location-card p:not(.eyebrow) {
+  margin: 0;
+  color: var(--cook-muted);
+}
+
+.market-location-field select {
+  min-height: 58px;
+  font-weight: 800;
+}
+
+.market-location-message:not(:empty) {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--cook-primary-border);
+  border-radius: 16px;
+  background: var(--cook-soft);
+  color: var(--cook-primary-dark);
+  font-weight: 800;
+}
+
+.grocery-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+}
+
+.grocery-filter-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.grocery-filter-controls .field {
+  min-width: 190px;
+}
+
+.product-description {
+  min-height: 3.2em;
+  margin: 0;
+  color: var(--cook-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.product-rating {
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.product-rating span {
+  color: var(--cook-muted);
+  margin-left: 0.25rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.market-shop-card.is-active {
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08), 0 16px 44px rgba(31, 31, 31, 0.07);
+}
+
+@media (max-width: 1040px) {
+  .grocery-controls-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .market-location-screen {
+    min-height: auto;
+    padding-top: 1rem;
+  }
+
+  .grocery-filter-controls,
+  .grocery-filter-controls .field {
+    width: 100%;
+  }
+}
