@@ -575,9 +575,7 @@
       "viewed_cookie_policy",
       "cookielawinfo-checkbox-necessary",
       "cmplz_banner-status",
-      "complianz_consent_status",
-      "cookieadmin_consent",
-      "cookieadmin_status"
+      "complianz_consent_status"
     ];
 
     function storedConsent() {
@@ -620,7 +618,7 @@
     function findThirdPartyCookieRoots() {
       const roots = new Set();
       const selectorMatches = document.querySelectorAll(
-        ".cookieadmin, [class*='cookieadmin'], [id*='cookieadmin'], .cky-consent-container, #cookie-law-info-bar, .cookie-notice-container, .cmplz-cookiebanner, #cookie-notice, .cli-bar-container"
+        ".cky-consent-container, #cookie-law-info-bar, .cookie-notice-container, .cmplz-cookiebanner, #cookie-notice, .cli-bar-container"
       );
 
       selectorMatches.forEach((node) => {
@@ -632,7 +630,7 @@
         if (!label) {
           return;
         }
-        if (label.includes("powered by cookieadmin") || label.includes("we respect your privacy")) {
+        if (label.includes("we respect your privacy")) {
           roots.add(node);
         }
       });
