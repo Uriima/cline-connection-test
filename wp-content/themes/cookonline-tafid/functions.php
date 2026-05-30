@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.4.0');
+define('COOKONLINE_TAFID_VERSION', '1.5.3');
 
 add_filter('pre_option_blogname', function () {
     return 'CookOnline by Tafid';
@@ -151,6 +151,9 @@ function cookonline_tafid_fallback_catalog() {
     );
 }
 
+
+require_once trailingslashit(get_template_directory()) . 'inc/marketplace.php';
+
 function cookonline_tafid_frontend_payload() {
     static $payload = null;
 
@@ -164,6 +167,17 @@ function cookonline_tafid_frontend_payload() {
         $payload = wp_parse_args(tafid_marketplace_get_frontend_payload(), $fallback);
     } else {
         $payload = $fallback;
+    }
+
+    if (function_exists('cookonline_tafid_marketplace_payload')) {
+        $marketplace_markets = cookonline_tafid_marketplace_payload();
+        if (!empty($marketplace_markets)) {
+            $payload['markets'] = $marketplace_markets;
+        }
+    }
+
+    if (function_exists('cookonline_tafid_coming_soon_media_payload')) {
+        $payload['comingSoonMedia'] = cookonline_tafid_coming_soon_media_payload();
     }
 
     $payload['siteUrl'] = home_url('/');
@@ -1421,7 +1435,7 @@ add_action('edit_user_profile', 'cookonline_tafid_render_customer_profile_meta')
 function cookonline_tafid_nav_items() {
     return array(
         'meals'    => __('Meals', 'cookonline-tafid'),
-        'markets'  => __('Markets', 'cookonline-tafid'),
+        'markets'  => __('Buy Ingredients', 'cookonline-tafid'),
         'partners' => __('Partners', 'cookonline-tafid'),
         'support'  => __('Support', 'cookonline-tafid'),
     );
