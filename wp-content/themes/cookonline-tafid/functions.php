@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.0');
+define('COOKONLINE_TAFID_VERSION', '1.0.2');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
