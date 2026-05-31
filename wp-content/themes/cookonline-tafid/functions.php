@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.2');
+define('COOKONLINE_TAFID_VERSION', '1.0.3');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -37,7 +37,6 @@ function cookonline_tafid_logo_url() {
     $candidates = array(
         'assets/images/cookonline_logo_transparent.png',
         'assets/images/cookonline_app_icon_transparent_1024.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {
@@ -53,7 +52,6 @@ function cookonline_tafid_app_icon_url() {
     $candidates = array(
         'assets/images/cookonline_app_icon_transparent_1024.png',
         'assets/images/cookonline_logo_transparent.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {

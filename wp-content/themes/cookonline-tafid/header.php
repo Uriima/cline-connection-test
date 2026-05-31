@@ -3,8 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$app_icon = cookonline_tafid_app_icon_url();
-$logo = cookonline_tafid_logo_url();
+$logo = get_template_directory_uri() . '/assets/images/cookonline_logo_transparent.png';
 $current_url = home_url(add_query_arg(array(), $GLOBALS['wp']->request ?? ''));
 $sign_in_url = cookonline_tafid_sign_in_url($current_url, 'checkout', cookonline_tafid_current_referral_code());
 ?>
@@ -20,14 +19,7 @@ $sign_in_url = cookonline_tafid_sign_in_url($current_url, 'checkout', cookonline
 <header class="site-header">
     <div class="site-header__inner">
         <a class="site-brand" href="<?php echo esc_url(home_url('/')); ?>">
-            <span class="site-brand__mark" aria-hidden="true">
-                <?php if ($app_icon) : ?>
-                    <img class="site-brand__image" src="<?php echo esc_url($app_icon); ?>" alt="">
-                <?php else : ?>
-                    C
-                <?php endif; ?>
-            </span>
-            <span class="site-brand__copy">CookOnline by Tafid</span>
+            <img class="site-brand__image" src="<?php echo esc_url($logo); ?>" alt="<?php esc_attr_e('CookOnline by Tafid', 'cookonline-tafid'); ?>">
         </a>
 
         <form class="site-search" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>">
