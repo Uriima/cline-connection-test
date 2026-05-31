@@ -3,7 +3,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.0');
+define('COOKONLINE_TAFID_VERSION', '1.0.11');
+
+add_filter('pre_get_document_title', function () {
+    return 'Online Food Market';
+});
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -30,14 +34,13 @@ function cookonline_tafid_asset_path($relative_path) {
 }
 
 function cookonline_tafid_footer_text() {
-    return 'CookOnline by Tafid ' . html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline by Tafid';
+    return html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline';
 }
 
 function cookonline_tafid_logo_url() {
     $candidates = array(
         'assets/images/cookonline_logo_transparent.png',
         'assets/images/cookonline_app_icon_transparent_1024.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {
@@ -53,7 +56,6 @@ function cookonline_tafid_app_icon_url() {
     $candidates = array(
         'assets/images/cookonline_app_icon_transparent_1024.png',
         'assets/images/cookonline_logo_transparent.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {
@@ -671,35 +673,6 @@ function cookonline_tafid_market_context($market_slug) {
     );
 }
 
-function cookonline_tafid_get_meal_options() {
-    return array(
-        'cook' => array(
-            'title'       => 'Cook your meal',
-            'description' => 'Build an ingredient basket around common home-cooked dishes before checkout.',
-            'cta'         => 'Preview meal path',
-            'href'        => cookonline_tafid_page_url('cook-your-meal'),
-        ),
-        'market' => array(
-            'title'       => 'Buy ingredients from local market',
-            'description' => 'Choose your city, pick a market, and shop ingredient cards with cart-first flow.',
-            'cta'         => 'Shop ingredients',
-            'href'        => cookonline_tafid_page_url('markets'),
-        ),
-        'diet' => array(
-            'title'       => 'Get diets for specific health conditions',
-            'description' => 'Browse clean diet support suggestions and add relevant items to your cart later.',
-            'cta'         => 'View diet support',
-            'href'        => cookonline_tafid_page_url('diet-meals'),
-        ),
-        'monthly' => array(
-            'title'       => 'Plan family monthly meal',
-            'description' => 'Preview a simple planning flow and save it to an account only when you are ready.',
-            'cta'         => 'Preview monthly plan',
-            'href'        => cookonline_tafid_page_url('monthly-meal-plan'),
-        ),
-    );
-}
-
 function cookonline_tafid_placeholder_page_content($slug) {
     $content = array(
         'cook-your-meal' => array(
@@ -735,7 +708,7 @@ function cookonline_tafid_placeholder_page_content($slug) {
         'user-agreement' => array(
             'eyebrow' => 'AGREEMENT',
             'title'   => 'User Agreement',
-            'body'    => 'By using CookOnline by Tafid, you agree to provide accurate order details and use the marketplace responsibly.',
+            'body'    => 'By using CookOnline, you agree to provide accurate order details and use the marketplace responsibly.',
             'cta'     => array('label' => 'Back home', 'href' => home_url('/')),
         ),
     );
