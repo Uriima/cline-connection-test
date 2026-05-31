@@ -19,7 +19,7 @@ $sign_in_url = cookonline_tafid_sign_in_url($current_url, 'checkout', cookonline
 <header class="site-header">
     <div class="site-header__inner">
         <a class="site-brand" href="<?php echo esc_url(home_url('/')); ?>">
-            <img class="site-brand__image" src="<?php echo esc_url($logo); ?>" alt="<?php esc_attr_e('CookOnline by Tafid', 'cookonline-tafid'); ?>">
+            <img class="site-brand__image" src="<?php echo esc_url($logo); ?>" alt="<?php esc_attr_e('CookOnline', 'cookonline-tafid'); ?>">
         </a>
 
         <form class="site-search" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>">
