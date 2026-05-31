@@ -32,15 +32,17 @@ $tiles = array(
                 <h1><?php esc_html_e('Choose how you want to continue', 'cookonline-tafid'); ?></h1>
             </div>
 
-            <div class="cook-meal-options" aria-label="<?php esc_attr_e('Get Meal options', 'cookonline-tafid'); ?>">
+            <nav class="cook-meal-options" aria-label="<?php esc_attr_e('Get Meal options', 'cookonline-tafid'); ?>">
                 <?php foreach ($tiles as $tile) : ?>
                     <a class="cook-meal-tile<?php echo !empty($tile['featured']) ? ' cook-meal-tile-featured' : ''; ?>" href="<?php echo esc_url($tile['href']); ?>">
-                        <span class="cook-meal-tile-title"><?php echo esc_html($tile['title']); ?></span>
-                        <span class="cook-meal-tile-description"><?php echo esc_html($tile['description']); ?></span>
+                        <span class="cook-meal-tile-content">
+                            <span class="cook-meal-tile-title"><?php echo esc_html($tile['title']); ?></span>
+                            <span class="cook-meal-tile-description"><?php echo esc_html($tile['description']); ?></span>
+                        </span>
                         <span class="cook-meal-tile-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 <?php endforeach; ?>
-            </div>
+            </nav>
         </div>
     </section>
 </main>

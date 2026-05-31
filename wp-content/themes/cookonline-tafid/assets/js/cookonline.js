@@ -170,6 +170,7 @@ function initMarketCatalogue() {
   const searchInput = document.querySelector("[data-product-search]");
   const sortSelect = document.querySelector("[data-sort-select]");
   const availabilitySelect = document.querySelector("[data-availability-filter]");
+  const productCount = document.querySelector("[data-product-count]");
   const cards = Array.from(grid.querySelectorAll("[data-product-card]"));
   let activeCategory = "all";
 
@@ -201,6 +202,9 @@ function initMarketCatalogue() {
     });
 
     sorted.forEach((card) => grid.appendChild(card));
+    if (productCount) {
+      productCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+    }
   };
 
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
