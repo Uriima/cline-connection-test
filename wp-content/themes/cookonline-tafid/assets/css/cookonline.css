@@ -367,6 +367,89 @@ textarea {
   grid-column: 1 / -1;
 }
 
+.market-selector-card {
+  width: min(820px, 100%);
+  margin: clamp(0.75rem, 2vw, 1.5rem) auto;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.market-selector-card h1 {
+  max-width: 680px;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+
+.market-selector-card .lead {
+  margin-bottom: 0;
+}
+
+.market-selector-form {
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+
+.cook-select-wrap {
+  position: relative;
+  display: block;
+}
+
+.cook-select-wrap::before,
+.cook-select-wrap::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+}
+
+.cook-select-wrap::before {
+  top: 50%;
+  right: 3.35rem;
+  width: 1px;
+  height: 2rem;
+  background: var(--cook-border);
+  transform: translateY(-50%);
+}
+
+.cook-select-wrap::after {
+  top: 50%;
+  right: 1.35rem;
+  width: 0.58rem;
+  height: 0.58rem;
+  border-right: 2px solid var(--cook-primary-dark);
+  border-bottom: 2px solid var(--cook-primary-dark);
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.cook-select {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.85rem 4.4rem 0.85rem 1rem;
+  border: 1px solid var(--cook-border);
+  border-radius: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: #fff;
+  color: var(--cook-text);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cook-select:hover {
+  border-color: rgba(249, 115, 22, 0.55);
+}
+
+.cook-select:focus {
+  outline: 0;
+  border-color: var(--cook-primary);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+.market-selector-submit {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+}
+
 .catalogue-toolbar {
   display: grid;
   gap: 1rem;
@@ -646,6 +729,20 @@ textarea {
   .site-brand__image {
     max-width: 180px;
     height: 42px;
+  }
+
+  .market-selector-card {
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  .market-selector-card h1 {
+    font-size: clamp(2.15rem, 10vw, 2.6rem);
+  }
+
+  .cook-select,
+  .market-selector-submit {
+    min-height: 52px;
   }
 
   .site-nav {

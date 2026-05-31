@@ -12,38 +12,42 @@ $market_context = ('port-harcourt' === $selected_location && isset($market_optio
     <section class="page-section">
         <div class="page-container">
             <?php if (!$selected_location) : ?>
-                <article class="card info-card">
+                <article class="card info-card market-selector-card">
                     <p class="eyebrow"><?php esc_html_e('MARKETS', 'cookonline-tafid'); ?></p>
                     <h1><?php esc_html_e('Choose your shopping location', 'cookonline-tafid'); ?></h1>
                     <p class="lead"><?php esc_html_e('Select your city to see available local markets.', 'cookonline-tafid'); ?></p>
-                    <form class="form-stack" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>" data-market-location-form>
+                    <form class="form-stack market-selector-form" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>" data-market-location-form>
                         <label class="field field-full">
                             <span><?php esc_html_e('Shopping location', 'cookonline-tafid'); ?></span>
-                            <select name="location" required>
-                                <?php foreach ($location_options as $value => $label) : ?>
-                                    <option value="<?php echo esc_attr($value); ?>"<?php selected($selected_location, $value); ?>><?php echo esc_html($label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <span class="cook-select-wrap">
+                                <select class="cook-select" name="location" required>
+                                    <?php foreach ($location_options as $value => $label) : ?>
+                                        <option value="<?php echo esc_attr($value); ?>"<?php selected($selected_location, $value); ?>><?php echo esc_html($label); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </span>
                         </label>
-                        <button class="button button-primary" type="submit"><?php esc_html_e('Continue', 'cookonline-tafid'); ?></button>
+                        <button class="button button-primary market-selector-submit" type="submit"><?php esc_html_e('Continue', 'cookonline-tafid'); ?></button>
                     </form>
                 </article>
             <?php elseif ('port-harcourt' === $selected_location && !$selected_market) : ?>
-                <article class="card info-card">
+                <article class="card info-card market-selector-card">
                     <p class="eyebrow"><?php esc_html_e('PORT HARCOURT IS ACTIVE', 'cookonline-tafid'); ?></p>
                     <h1><?php esc_html_e('Choose a Port Harcourt Market', 'cookonline-tafid'); ?></h1>
-                    <form class="form-stack" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>" data-market-selector-form>
+                    <form class="form-stack market-selector-form" method="get" action="<?php echo esc_url(cookonline_tafid_page_url('markets')); ?>" data-market-selector-form>
                         <input type="hidden" name="location" value="port-harcourt">
                         <label class="field field-full">
                             <span><?php esc_html_e('Select market', 'cookonline-tafid'); ?></span>
-                            <select name="market" required>
-                                <option value=""><?php esc_html_e('Select market', 'cookonline-tafid'); ?></option>
-                                <?php foreach ($market_options as $value => $label) : ?>
-                                    <option value="<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <span class="cook-select-wrap">
+                                <select class="cook-select" name="market" required>
+                                    <option value=""><?php esc_html_e('Select market', 'cookonline-tafid'); ?></option>
+                                    <?php foreach ($market_options as $value => $label) : ?>
+                                        <option value="<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </span>
                         </label>
-                        <button class="button button-primary" type="submit"><?php esc_html_e('Shop selected market', 'cookonline-tafid'); ?></button>
+                        <button class="button button-primary market-selector-submit" type="submit"><?php esc_html_e('Shop selected market', 'cookonline-tafid'); ?></button>
                     </form>
                 </article>
             <?php elseif (in_array($selected_location, array('lagos', 'abuja'), true)) : ?>
