@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.3');
+define('COOKONLINE_TAFID_VERSION', '1.0.4');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -666,35 +666,6 @@ function cookonline_tafid_market_context($market_slug) {
         'context'     => 'Port Harcourt · ' . $market_name,
         'categories'  => cookonline_tafid_market_categories(),
         'products'    => cookonline_tafid_sample_products(),
-    );
-}
-
-function cookonline_tafid_get_meal_options() {
-    return array(
-        'cook' => array(
-            'title'       => 'Cook your meal',
-            'description' => 'Build an ingredient basket around common home-cooked dishes before checkout.',
-            'cta'         => 'Preview meal path',
-            'href'        => cookonline_tafid_page_url('cook-your-meal'),
-        ),
-        'market' => array(
-            'title'       => 'Buy ingredients from local market',
-            'description' => 'Choose your city, pick a market, and shop ingredient cards with cart-first flow.',
-            'cta'         => 'Shop ingredients',
-            'href'        => cookonline_tafid_page_url('markets'),
-        ),
-        'diet' => array(
-            'title'       => 'Get diets for specific health conditions',
-            'description' => 'Browse clean diet support suggestions and add relevant items to your cart later.',
-            'cta'         => 'View diet support',
-            'href'        => cookonline_tafid_page_url('diet-meals'),
-        ),
-        'monthly' => array(
-            'title'       => 'Plan family monthly meal',
-            'description' => 'Preview a simple planning flow and save it to an account only when you are ready.',
-            'cta'         => 'Preview monthly plan',
-            'href'        => cookonline_tafid_page_url('monthly-meal-plan'),
-        ),
     );
 }
 
