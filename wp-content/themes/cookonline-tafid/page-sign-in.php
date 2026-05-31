@@ -22,7 +22,7 @@ $app_icon = cookonline_tafid_app_icon_url();
                         <img class="auth-brand__icon" src="<?php echo esc_url($app_icon); ?>" alt="">
                     <?php endif; ?>
                     <div class="auth-brand__copy">
-                        <strong><?php esc_html_e('CookOnline by Tafid', 'cookonline-tafid'); ?></strong>
+                        <strong><?php esc_html_e('CookOnline', 'cookonline-tafid'); ?></strong>
                         <span><?php esc_html_e('Sign in to continue', 'cookonline-tafid'); ?></span>
                     </div>
                 </div>

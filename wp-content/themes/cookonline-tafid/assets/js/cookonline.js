@@ -161,34 +161,6 @@ function bindGlobalCartControls() {
   });
 }
 
-function initMealTabs() {
-  const tabs = document.getElementById("mealTabs");
-  if (!tabs) {
-    return;
-  }
-
-  const activate = (key) => {
-    tabs.querySelectorAll("[data-tab-target]").forEach((button) => {
-      const active = button.dataset.tabTarget === key;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-selected", active ? "true" : "false");
-    });
-
-    tabs.querySelectorAll("[data-tab-panel]").forEach((panel) => {
-      panel.classList.toggle("is-active", panel.dataset.tabPanel === key);
-    });
-  };
-
-  tabs.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-tab-target]");
-    if (!button) {
-      return;
-    }
-
-    activate(button.dataset.tabTarget);
-  });
-}
-
 function initMarketCatalogue() {
   const grid = document.getElementById("marketProductGrid");
   if (!grid) {
@@ -198,6 +170,7 @@ function initMarketCatalogue() {
   const searchInput = document.querySelector("[data-product-search]");
   const sortSelect = document.querySelector("[data-sort-select]");
   const availabilitySelect = document.querySelector("[data-availability-filter]");
+  const productCount = document.querySelector("[data-product-count]");
   const cards = Array.from(grid.querySelectorAll("[data-product-card]"));
   let activeCategory = "all";
 
@@ -229,6 +202,9 @@ function initMarketCatalogue() {
     });
 
     sorted.forEach((card) => grid.appendChild(card));
+    if (productCount) {
+      productCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+    }
   };
 
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
@@ -408,7 +384,6 @@ function init() {
   updateHeaderCart();
   syncProductControls();
   bindGlobalCartControls();
-  initMealTabs();
   initMarketCatalogue();
   renderCartPage();
   renderCheckoutPage();
