@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   ftp-deploy:
@@ -13,6 +14,13 @@ jobs:
     steps:
       - name: Checkout latest code
         uses: actions/checkout@v4
+
+      - name: Verify deployable CookOnline theme package
+        run: |
+          test -f wp-content/themes/cookonline-tafid/style.css
+          test -f wp-content/themes/cookonline-tafid/functions.php
+          test -f wp-content/themes/cookonline-tafid/assets/css/cookonline.css
+          test -f wp-content/themes/cookonline-tafid/assets/js/cookonline.js
 
       - name: Deploy to cPanel via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6

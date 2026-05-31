@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
-  <rect width="1200" height="720" rx="40" fill="#FFFFFF"/>
-  <rect x="60" y="60" width="1080" height="600" rx="32" fill="#FFF3E8" stroke="#FED7AA" stroke-width="8"/>
-  <circle cx="320" cy="270" r="88" fill="#F97316" opacity=".16"/>
-  <circle cx="885" cy="445" r="132" fill="#F97316" opacity=".12"/>
-  <path d="M284 486C350 380 430 328 524 328C646 328 714 466 810 466C864 466 912 450 954 418" stroke="#C2410C" stroke-width="18" stroke-linecap="round"/>
-  <path d="M284 234H484" stroke="#F97316" stroke-width="28" stroke-linecap="round"/>
-  <path d="M284 286H666" stroke="#FED7AA" stroke-width="24" stroke-linecap="round"/>
-  <path d="M284 544H740" stroke="#FED7AA" stroke-width="24" stroke-linecap="round"/>
-</svg>
+<svg width="480" height="320" viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="320" rx="28" fill="#FFF3E8"/><circle cx="240" cy="145" r="72" fill="#FED7AA"/><path d="M194 152c29-43 65-43 92 0-6 45-85 45-92 0Z" fill="#F97316"/><path d="M239 117c0-22 13-38 34-44" stroke="#C2410C" stroke-width="12" stroke-linecap="round"/><text x="240" y="268" text-anchor="middle" fill="#C2410C" font-family="Arial, sans-serif" font-size="22" font-weight="700">CookOnline Fresh Pick</text></svg>
