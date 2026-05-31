@@ -422,6 +422,69 @@
           window.location.href = pageUrlWithReferral("cart");
         };
       }
+
+      // Mobile bottom bar and cart drawer
+      const mobileBar = document.getElementById('mobileBasketBar');
+      const mobileCountNode = document.getElementById('mobileBasketCount');
+      const mobileTotalNode = document.getElementById('mobileBasketTotal');
+      const mobileViewBtn = document.getElementById('mobileBasketView');
+      const mobileCheckoutBtn = document.getElementById('mobileBasketCheckout');
+      const cartDrawer = document.getElementById('marketCartDrawer');
+
+      if (mobileBar) {
+        if (!itemCount) {
+          mobileBar.hidden = true;
+        } else {
+          mobileBar.hidden = false;
+          if (mobileCountNode) mobileCountNode.textContent = String(itemCount);
+          if (mobileTotalNode) mobileTotalNode.textContent = money(total);
+          if (mobileViewBtn) {
+            mobileViewBtn.onclick = function () {
+              if (cartDrawer) {
+                cartDrawer.hidden = false;
+                cartDrawer.setAttribute('aria-hidden', 'false');
+                // render drawer content
+                cartDrawer.innerHTML = `
+                  <div class="drawer-header">
+                    <h3>Your basket (${itemCount})</h3>
+                    <button id="cartDrawerClose" class="button button-secondary">Close</button>
+                  </div>
+                  <div class="drawer-items">${state.cart.length ? state.cart.map((item) => `
+                    <div class="drawer-item">
+                      <div>
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <div class="ingredient-meta"><span class="pill-tag">${escapeHtml(item.sourceLabel || 'CookOnline')}</span> ${item.unit ? `<span class="summary-muted">${escapeHtml(item.unit)}</span>` : ''}</div>
+                      </div>
+                      <div class="drawer-line">
+                        <div class="cart-actions">
+                          <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(item.slug)}">-</button>
+                          <span>${escapeHtml(String(item.quantity || 1))}</span>
+                          <button class="small-button" type="button" data-cart-action="increment" data-cart-slug="${escapeHtml(item.slug)}">+</button>
+                        </div>
+                        <strong class="cart-total">${money(Number(item.price || 0) * Number(item.quantity || 1))}</strong>
+                        <button class="small-button" type="button" data-cart-action="remove" data-cart-slug="${escapeHtml(item.slug)}">Remove</button>
+                      </div>
+                    </div>
+                  `).join('') : '<div class="empty-state">Your cart is empty.</div>'}</div>
+                  <div class="drawer-summary">
+                    <div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>
+                    <div class="summary-row"><span>Delivery</span><strong>${money(delivery)}</strong></div>
+                    <div class="summary-row"><span>Total</span><strong>${money(total)}</strong></div>
+                    <div class="button-row"><a class="button button-secondary" href="${pageUrlWithReferral('cart')}">View cart</a> <a class="button button-primary" href="${pageUrlWithReferral('checkout')}">Checkout</a></div>
+                  </div>
+                `;
+                // attach close handler
+                const closeBtn = document.getElementById('cartDrawerClose');
+                if (closeBtn) closeBtn.onclick = function () { cartDrawer.hidden = true; cartDrawer.setAttribute('aria-hidden', 'true'); };
+              }
+            };
+          }
+          if (mobileCheckoutBtn) {
+            // ensure checkout link is correct
+            mobileCheckoutBtn.setAttribute('href', pageUrlWithReferral('checkout'));
+          }
+        }
+      }
     }
   }
 
@@ -1178,6 +1241,9 @@
 
     const locationScreen = document.getElementById("marketLocationScreen");
     const storefront = document.getElementById("marketStorefront");
+    const locationSelect = document.getElementById("marketLocationSelect");
+    const locationContinue = document.getElementById("marketLocationContinue");
+    const locationMessage = document.getElementById("marketLocationMessage");
     const marketPicker = document.getElementById("marketPickerPanel");
     const backToLocationButton = document.getElementById("marketBackToLocation");
     const comingSoon = document.getElementById("marketComingSoon");
@@ -1193,12 +1259,10 @@
     const storefrontHeading = document.getElementById("marketStorefrontHeading");
     const storefrontSubtitle = document.getElementById("marketStorefrontSubtitle");
     const productsHeading = document.getElementById("marketProductsHeading");
-    const trolleyPanel = document.getElementById("marketTrolleyPanel");
     const trolleyRoute = document.getElementById("marketTrolleyRoute");
     const trolleyItems = document.getElementById("marketTrolleyItems");
     const trolleySummary = document.getElementById("marketTrolleySummary");
     const trolleyCount = document.getElementById("marketTrolleyCount");
-    const trolleyActions = document.getElementById("marketTrolleyActions");
     const mobileTrolley = document.getElementById("marketMobileTrolley");
     const offerTabs = ["Fresh Market Picks", "Weekly Essentials", "Best Value", "Local Staples", "CookOnline Recommended"];
     const categoryTabs = [
@@ -1221,7 +1285,7 @@
     let sortMode = "featured";
     let availabilityMode = "all";
 
-    if (!locationScreen || !storefront || !marketPicker || !comingSoon || !marketList || !offerStrip || !filters || !itemsGrid) {
+    if (!locationScreen || !storefront || !locationSelect || !locationContinue || !marketPicker || !comingSoon || !marketList || !offerStrip || !filters || !itemsGrid) {
       return;
     }
 
@@ -1388,6 +1452,8 @@
 
     function renderLocationScreen() {
       showOnly("location");
+      locationSelect.value = "";
+      if (locationMessage) locationMessage.textContent = "";
       renderCartViews();
     }
 
@@ -1449,13 +1515,8 @@
       return products;
     }
 
-    function productImagePlaceholder(item) {
-      return `<div class="product-image-placeholder"><span>${escapeHtml((item.name || "I").slice(0, 1).toUpperCase())}</span><small>Market pick</small></div>`;
-    }
-
     function productImageMarkup(item) {
-      const placeholder = productImagePlaceholder(item);
-      return item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">${placeholder.replace('<div class="product-image-placeholder">', '<div class="product-image-placeholder" hidden>')}` : placeholder;
+      return item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : `<div class="product-image-placeholder"><span>${escapeHtml((item.name || "I").slice(0, 1).toUpperCase())}</span></div>`;
     }
 
     function renderStorefront() {
@@ -1470,23 +1531,23 @@
       writeStore(storageKeys.selectedCity, state.selectedCity);
       writeStore(storageKeys.selectedMarketId, state.selectedMarketId);
       showOnly("store");
-      if (marketBadge) marketBadge.textContent = market.name;
+      if (marketBadge) marketBadge.textContent = `Port Harcourt • ${market.name}`;
       if (storefrontHeading) storefrontHeading.textContent = `${market.name} ingredients`;
-      if (storefrontSubtitle) storefrontSubtitle.textContent = `Port Harcourt · ${market.name}`;
+      if (storefrontSubtitle) storefrontSubtitle.textContent = `Browse fresh ingredients available from ${market.name}.`;
+      if (productsHeading) productsHeading.textContent = `${market.name} ingredients`;
       if (sortSelect) sortSelect.value = sortMode;
       if (availabilitySelect) availabilitySelect.value = availabilityMode;
 
       offerStrip.innerHTML = offerTabs.map((label) => `<button class="grocery-offer-chip" type="button" data-offer-search="${escapeHtml(label)}">${escapeHtml(label)}</button>`).join("");
       filters.innerHTML = categoryTabs.map((category) => `<button class="tab ${category.id === activeCategory ? "is-active" : ""}" type="button" data-market-category="${escapeHtml(category.id)}">${escapeHtml(category.label)}</button>`).join("");
       const products = visibleProducts(market);
-      if (productsHeading) productsHeading.textContent = `Showing ${products.length} item${products.length === 1 ? "" : "s"}`;
       itemsGrid.innerHTML = products.length ? products.map((item) => {
         const cartSlug = cartSlugFor(market, item);
         const quantity = getCartQuantity(cartSlug);
         const outOfStock = item.stockStatus === "out_of_stock";
         const onSale = item.salePrice != null && item.salePrice > 0 && item.regularPrice > item.price;
         return `
-          <article class="market-product-card cook-product-card ${outOfStock ? "is-out" : ""}">
+          <article class="market-product-card ${outOfStock ? "is-out" : ""}">
             <div class="product-card__image">${productImageMarkup(item)}</div>
             <div class="product-card__body">
               ${item.tag || item.promoLabel ? `<span class="pill-tag">${escapeHtml(item.promoLabel || item.tag)}</span>` : ""}
@@ -1498,7 +1559,7 @@
                   <button class="small-button" type="button" data-cart-action="decrement" data-cart-slug="${escapeHtml(cartSlug)}">-</button>
                   <span>${escapeHtml(String(quantity))}</span>
                   <button class="small-button" type="button" data-market-add="${escapeHtml(item.slug)}">+</button>
-                </div>` : `<button class="button button-primary button-full cook-add-button" type="button" data-market-add="${escapeHtml(item.slug)}">Add</button>`}
+                </div>` : `<button class="button button-primary button-full" type="button" data-market-add="${escapeHtml(item.slug)}">Add</button>`}
             </div>
           </article>`;
       }).join("") : emptyState("No ingredients match this search.");
@@ -1510,7 +1571,6 @@
       const marketCart = state.cart.filter((item) => String(item.marketId) === String(market.id) || item.marketName === market.name);
       const count = marketCart.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
       const subtotal = marketCart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
-      if (trolleyPanel) trolleyPanel.hidden = !count;
       if (trolleyCount) trolleyCount.textContent = count ? `${count} item${count === 1 ? "" : "s"}` : "Empty";
       if (trolleyRoute) trolleyRoute.innerHTML = `<div class="summary-row"><span>Location</span><strong>Port Harcourt</strong></div><div class="summary-row"><span>Market</span><strong>${escapeHtml(market.name)}</strong></div>`;
       if (trolleyItems) {
@@ -1519,7 +1579,6 @@
         `).join("") : emptyState("Add ingredients to start your trolley.");
       }
       if (trolleySummary) trolleySummary.innerHTML = marketCart.length ? `<div class="summary-row"><span>Items</span><strong>${count}</strong></div><div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>` : "";
-      if (trolleyActions) trolleyActions.hidden = !count;
       if (mobileTrolley) {
         mobileTrolley.hidden = !count;
         const summary = mobileTrolley.querySelector(".market-mobile-trolley__summary");
@@ -1557,6 +1616,15 @@
     pageRenderers.markets = function () {
       if (!storefront.hidden) renderStorefront();
     };
+
+    locationContinue.addEventListener("click", function () {
+      const city = String(locationSelect.value || "");
+      if (!city) {
+        if (locationMessage) locationMessage.textContent = "Please choose a shopping location to continue.";
+        return;
+      }
+      navigateMarkets({ location: slugify(city) });
+    });
 
     if (backToLocationButton) backToLocationButton.addEventListener("click", function () { navigateMarkets({}); });
     if (changeMarketButton) changeMarketButton.addEventListener("click", function () { navigateMarkets({ location: "port-harcourt" }); });
