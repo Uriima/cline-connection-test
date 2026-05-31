@@ -1,1 +1,425 @@
-gggg
+const cartKey = "cookonlineTafidCart";
+
+function readCart() {
+  try {
+    const raw = window.localStorage.getItem(cartKey);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function writeCart(cart) {
+  window.localStorage.setItem(cartKey, JSON.stringify(cart));
+  document.dispatchEvent(new CustomEvent("cookonline-cart-updated", { detail: cart }));
+}
+
+function formatMoney(amount) {
+  return `${cookonlineTafid?.currencySymbol || "₦"}${Number(amount || 0).toLocaleString("en-NG")}`;
+}
+
+function cartCount(cart) {
+  return cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+}
+
+function cartTotal(cart) {
+  return cart.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0);
+}
+
+function upsertCartItem(payload, delta = 1) {
+  const cart = readCart();
+  const index = cart.findIndex((item) => item.key === payload.key);
+
+  if (index === -1) {
+    cart.push({ ...payload, quantity: Math.max(1, delta) });
+  } else {
+    cart[index].quantity = Math.max(0, Number(cart[index].quantity || 0) + delta);
+    if (cart[index].quantity === 0) {
+      cart.splice(index, 1);
+    }
+  }
+
+  writeCart(cart);
+}
+
+function setCartItemQuantity(key, quantity) {
+  const cart = readCart();
+  const index = cart.findIndex((item) => item.key === key);
+
+  if (index === -1) {
+    return;
+  }
+
+  if (quantity <= 0) {
+    cart.splice(index, 1);
+  } else {
+    cart[index].quantity = quantity;
+  }
+
+  writeCart(cart);
+}
+
+function updateHeaderCart() {
+  const cart = readCart();
+  const meta = document.getElementById("siteHeaderCartMeta");
+  if (!meta) {
+    return;
+  }
+
+  const count = cartCount(cart);
+  if (!count) {
+    meta.hidden = true;
+    meta.textContent = "";
+    return;
+  }
+
+  meta.hidden = false;
+  meta.textContent = `· ${count} · ${formatMoney(cartTotal(cart))}`;
+}
+
+function syncProductControls() {
+  const cart = readCart();
+  document.querySelectorAll("[data-cart-controls]").forEach((wrapper) => {
+    const key = wrapper.dataset.productKey;
+    const item = cart.find((entry) => entry.key === key);
+    const addButton = wrapper.querySelector("[data-add-to-cart]");
+    const stepper = wrapper.querySelector(".quantity-stepper");
+    const count = wrapper.querySelector("[data-qty-count]");
+
+    if (!item) {
+      if (addButton) {
+        addButton.hidden = false;
+      }
+      if (stepper) {
+        stepper.hidden = true;
+      }
+      if (count) {
+        count.textContent = "1";
+      }
+      return;
+    }
+
+    if (addButton) {
+      addButton.hidden = true;
+    }
+    if (stepper) {
+      stepper.hidden = false;
+    }
+    if (count) {
+      count.textContent = String(item.quantity);
+    }
+  });
+}
+
+function bindGlobalCartControls() {
+  document.addEventListener("click", (event) => {
+    const addButton = event.target.closest("[data-add-to-cart]");
+    if (addButton) {
+      const wrapper = addButton.closest("[data-cart-controls]");
+      if (!wrapper) {
+        return;
+      }
+
+      upsertCartItem(
+        {
+          key: wrapper.dataset.productKey,
+          name: wrapper.dataset.productName,
+          price: Number(wrapper.dataset.productPrice || 0),
+          unit: wrapper.dataset.productUnit || "",
+          category: wrapper.dataset.productCategory || "",
+          source: wrapper.dataset.productSource || "",
+        },
+        1
+      );
+      return;
+    }
+
+    const minus = event.target.closest("[data-qty-minus]");
+    if (minus) {
+      const wrapper = minus.closest("[data-cart-controls]");
+      if (wrapper) {
+        const item = readCart().find((entry) => entry.key === wrapper.dataset.productKey);
+        setCartItemQuantity(wrapper.dataset.productKey, Number(item?.quantity || 0) - 1);
+      }
+      return;
+    }
+
+    const plus = event.target.closest("[data-qty-plus]");
+    if (plus) {
+      const wrapper = plus.closest("[data-cart-controls]");
+      if (wrapper) {
+        const item = readCart().find((entry) => entry.key === wrapper.dataset.productKey);
+        setCartItemQuantity(wrapper.dataset.productKey, Number(item?.quantity || 0) + 1);
+      }
+      return;
+    }
+
+    const removeButton = event.target.closest("[data-cart-remove]");
+    if (removeButton) {
+      setCartItemQuantity(removeButton.dataset.cartRemove, 0);
+    }
+  });
+}
+
+function initMealTabs() {
+  const tabs = document.getElementById("mealTabs");
+  if (!tabs) {
+    return;
+  }
+
+  const activate = (key) => {
+    tabs.querySelectorAll("[data-tab-target]").forEach((button) => {
+      const active = button.dataset.tabTarget === key;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    tabs.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+      panel.classList.toggle("is-active", panel.dataset.tabPanel === key);
+    });
+  };
+
+  tabs.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-tab-target]");
+    if (!button) {
+      return;
+    }
+
+    activate(button.dataset.tabTarget);
+  });
+}
+
+function initMarketCatalogue() {
+  const grid = document.getElementById("marketProductGrid");
+  if (!grid) {
+    return;
+  }
+
+  const searchInput = document.querySelector("[data-product-search]");
+  const sortSelect = document.querySelector("[data-sort-select]");
+  const availabilitySelect = document.querySelector("[data-availability-filter]");
+  const cards = Array.from(grid.querySelectorAll("[data-product-card]"));
+  let activeCategory = "all";
+
+  const applyFilters = () => {
+    const search = (searchInput?.value || "").trim().toLowerCase();
+    const availability = availabilitySelect?.value || "all";
+    const sort = sortSelect?.value || "default";
+
+    const filtered = cards.filter((card) => {
+      const categoryMatch = activeCategory === "all" || card.dataset.category === activeCategory;
+      const searchMatch = !search || card.dataset.name.includes(search);
+      const stockMatch = availability === "all" || card.dataset.stock === "in";
+      const visible = categoryMatch && searchMatch && stockMatch;
+      card.hidden = !visible;
+      return visible;
+    });
+
+    const sorted = [...filtered].sort((a, b) => {
+      if (sort === "price-asc") {
+        return Number(a.dataset.price) - Number(b.dataset.price);
+      }
+      if (sort === "price-desc") {
+        return Number(b.dataset.price) - Number(a.dataset.price);
+      }
+      if (sort === "name-asc") {
+        return a.dataset.name.localeCompare(b.dataset.name);
+      }
+      return 0;
+    });
+
+    sorted.forEach((card) => grid.appendChild(card));
+  };
+
+  document.querySelectorAll("[data-category-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeCategory = button.dataset.categoryFilter;
+      document.querySelectorAll("[data-category-filter]").forEach((item) => item.classList.remove("is-active"));
+      button.classList.add("is-active");
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener("input", applyFilters);
+  sortSelect?.addEventListener("change", applyFilters);
+  availabilitySelect?.addEventListener("change", applyFilters);
+  applyFilters();
+}
+
+function renderCartPage() {
+  const emptyState = document.getElementById("cartEmptyState");
+  const detailState = document.getElementById("cartDetails");
+  const itemsTarget = document.getElementById("cartItems");
+  const subtotalTarget = document.getElementById("cartSubtotal");
+
+  if (!emptyState || !detailState || !itemsTarget || !subtotalTarget) {
+    return;
+  }
+
+  const cart = readCart();
+  if (!cart.length) {
+    emptyState.hidden = false;
+    detailState.hidden = true;
+    itemsTarget.innerHTML = "";
+    subtotalTarget.textContent = formatMoney(0);
+    return;
+  }
+
+  emptyState.hidden = true;
+  detailState.hidden = false;
+  subtotalTarget.textContent = formatMoney(cartTotal(cart));
+
+  itemsTarget.innerHTML = cart
+    .map(
+      (item) => `
+        <article class="cart-item">
+          <div>
+            <strong>${item.name}</strong>
+            <div class="product-card__unit">${item.source ? `${item.source} · ` : ""}${item.unit || ""}</div>
+          </div>
+          <div class="quantity-stepper">
+            <button type="button" class="stepper-button" data-cart-remove="${item.key}">Remove</button>
+          </div>
+          <div>${item.quantity} × ${formatMoney(item.price)}</div>
+          <strong>${formatMoney(item.quantity * item.price)}</strong>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function renderCheckoutPage() {
+  const emptyState = document.getElementById("checkoutEmptyState");
+  if (!emptyState) {
+    return;
+  }
+
+  const guestGate = document.getElementById("checkoutGuestGate");
+  const orderForm = document.getElementById("checkoutOrderForm");
+  const cart = readCart();
+
+  if (!cart.length) {
+    emptyState.hidden = false;
+    if (guestGate) {
+      guestGate.hidden = true;
+    }
+    if (orderForm) {
+      orderForm.hidden = true;
+    }
+    return;
+  }
+
+  emptyState.hidden = true;
+  if (guestGate) {
+    guestGate.hidden = false;
+  }
+  if (orderForm) {
+    orderForm.hidden = false;
+  }
+}
+
+function initSignupPage() {
+  const methodScreen = document.getElementById("cookonlineMethodScreen");
+  const formShell = document.getElementById("getMealSignupFormShell");
+  if (!methodScreen || !formShell) {
+    return;
+  }
+
+  const methodField = document.getElementById("signupMethodField");
+  const emailField = document.getElementById("signupEmailField");
+  const heading = document.getElementById("signupFormHeading");
+
+  const setMethod = (method) => {
+    const isPhone = method === "phone";
+    methodScreen.hidden = true;
+    formShell.hidden = false;
+    formShell.classList.add("is-visible");
+    methodField.value = method;
+    heading.textContent = isPhone ? "Sign up with phone number" : "Sign up with email";
+    emailField.closest(".field-email").hidden = isPhone;
+    emailField.required = !isPhone;
+  };
+
+  document.getElementById("cookonline-email-signup")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    setMethod("email");
+  });
+
+  document.getElementById("cookonline-phone-signup")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    setMethod("phone");
+  });
+
+  document.getElementById("signupBackButton")?.addEventListener("click", () => {
+    methodScreen.hidden = false;
+    formShell.hidden = true;
+  });
+
+  if (formShell.dataset.initialMethod) {
+    setMethod(formShell.dataset.initialMethod);
+  }
+}
+
+function initSigninPage() {
+  const methodScreen = document.getElementById("cookonlineSigninMethodScreen");
+  const formShell = document.getElementById("cookonlineSigninFormShell");
+  if (!methodScreen || !formShell) {
+    return;
+  }
+
+  const methodField = document.getElementById("signinMethodField");
+  const identityField = document.getElementById("signinIdentityField");
+  const identityLabel = document.getElementById("signinIdentityLabel");
+  const heading = document.getElementById("signinFormHeading");
+
+  const setMethod = (method) => {
+    const isPhone = method === "phone";
+    methodScreen.hidden = true;
+    formShell.hidden = false;
+    formShell.classList.add("is-visible");
+    methodField.value = method;
+    heading.textContent = isPhone ? "Sign in with phone number" : "Sign in with email";
+    identityLabel.textContent = isPhone ? "Phone number" : "Email address";
+    identityField.placeholder = isPhone ? "+234 801 234 5678" : "adaobi@example.com";
+    identityField.inputMode = isPhone ? "tel" : "email";
+  };
+
+  document.getElementById("cookonline-email-signin")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    setMethod("email");
+  });
+
+  document.getElementById("cookonline-phone-signin")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    setMethod("phone");
+  });
+
+  document.getElementById("signinBackButton")?.addEventListener("click", () => {
+    methodScreen.hidden = false;
+    formShell.hidden = true;
+  });
+
+  if (formShell.dataset.initialMethod) {
+    setMethod(formShell.dataset.initialMethod);
+  }
+}
+
+function init() {
+  updateHeaderCart();
+  syncProductControls();
+  bindGlobalCartControls();
+  initMealTabs();
+  initMarketCatalogue();
+  renderCartPage();
+  renderCheckoutPage();
+  initSignupPage();
+  initSigninPage();
+  document.addEventListener("cookonline-cart-updated", () => {
+    updateHeaderCart();
+    syncProductControls();
+    renderCartPage();
+    renderCheckoutPage();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
