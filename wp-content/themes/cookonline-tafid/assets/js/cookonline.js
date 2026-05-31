@@ -382,7 +382,7 @@
     }
 
     if (marketHeaderCartLabel) {
-      marketHeaderCartLabel.textContent = itemCount ? `Cart · ${itemCount} item${itemCount === 1 ? "" : "s"} · ${money(subtotal)}` : "Cart";
+      marketHeaderCartLabel.textContent = itemCount ? `Cart · ${itemCount} · ${money(subtotal)}` : "Cart";
     }
     if (marketHeaderCartTotal) {
       marketHeaderCartTotal.textContent = "";
