@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.5');
+define('COOKONLINE_TAFID_VERSION', '1.0.7');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -34,7 +34,7 @@ function cookonline_tafid_asset_path($relative_path) {
 }
 
 function cookonline_tafid_footer_text() {
-    return 'CookOnline by Tafid ' . html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline by Tafid';
+    return html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline';
 }
 
 function cookonline_tafid_logo_url() {
@@ -708,7 +708,7 @@ function cookonline_tafid_placeholder_page_content($slug) {
         'user-agreement' => array(
             'eyebrow' => 'AGREEMENT',
             'title'   => 'User Agreement',
-            'body'    => 'By using CookOnline by Tafid, you agree to provide accurate order details and use the marketplace responsibly.',
+            'body'    => 'By using CookOnline, you agree to provide accurate order details and use the marketplace responsibly.',
             'cta'     => array('label' => 'Back home', 'href' => home_url('/')),
         ),
     );
