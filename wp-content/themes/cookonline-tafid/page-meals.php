@@ -1,7 +1,28 @@
 <?php
 get_header();
-$options = cookonline_tafid_get_meal_options();
-$first_key = array_key_first($options);
+$tiles = array(
+    array(
+        'title'       => __('Cook your meal', 'cookonline-tafid'),
+        'description' => __('Build an ingredient basket around common home-cooked dishes before checkout.', 'cookonline-tafid'),
+        'href'        => '#',
+    ),
+    array(
+        'title'       => __('Buy ingredients from local market', 'cookonline-tafid'),
+        'description' => __('Choose your city, pick a market, and shop ingredient cards with cart-first flow.', 'cookonline-tafid'),
+        'href'        => home_url('/markets/'),
+        'featured'    => true,
+    ),
+    array(
+        'title'       => __('Get diets for specific health conditions', 'cookonline-tafid'),
+        'description' => __('Browse clean diet support suggestions and add relevant items to your cart later.', 'cookonline-tafid'),
+        'href'        => '#',
+    ),
+    array(
+        'title'       => __('Plan family monthly meal', 'cookonline-tafid'),
+        'description' => __('Preview a simple planning flow and save it to an account only when you are ready.', 'cookonline-tafid'),
+        'href'        => '#',
+    ),
+);
 ?>
 <main class="site-main" id="siteMain" data-cook-page="meals">
     <section class="page-section">
@@ -11,29 +32,17 @@ $first_key = array_key_first($options);
                 <h1><?php esc_html_e('Choose how you want to continue', 'cookonline-tafid'); ?></h1>
             </div>
 
-            <div class="meal-tabs card" id="mealTabs" data-default-tab="<?php echo esc_attr($first_key); ?>">
-                <div class="meal-tabs__list" role="tablist" aria-label="<?php esc_attr_e('Get Meal options', 'cookonline-tafid'); ?>">
-                    <?php foreach ($options as $key => $option) : ?>
-                        <button class="meal-tab<?php echo $key === $first_key ? ' is-active' : ''; ?>" type="button" role="tab" data-tab-target="<?php echo esc_attr($key); ?>" aria-selected="<?php echo $key === $first_key ? 'true' : 'false'; ?>">
-                            <span class="meal-tab__title"><?php echo esc_html($option['title']); ?></span>
-                            <span class="meal-tab__copy"><?php echo esc_html($option['description']); ?></span>
-                        </button>
-                    <?php endforeach; ?>
-                </div>
-
-                <div class="meal-tabs__panels">
-                    <?php foreach ($options as $key => $option) : ?>
-                        <section class="meal-panel<?php echo $key === $first_key ? ' is-active' : ''; ?>" data-tab-panel="<?php echo esc_attr($key); ?>" role="tabpanel">
-                            <h2><?php echo esc_html($option['title']); ?></h2>
-                            <p><?php echo esc_html($option['description']); ?></p>
-                            <a class="button button-primary" href="<?php echo esc_url($option['href']); ?>"><?php echo esc_html($option['cta']); ?></a>
-                        </section>
-                    <?php endforeach; ?>
-                </div>
+            <div class="cook-meal-options" aria-label="<?php esc_attr_e('Get Meal options', 'cookonline-tafid'); ?>">
+                <?php foreach ($tiles as $tile) : ?>
+                    <a class="cook-meal-tile<?php echo !empty($tile['featured']) ? ' cook-meal-tile-featured' : ''; ?>" href="<?php echo esc_url($tile['href']); ?>">
+                        <span class="cook-meal-tile-title"><?php echo esc_html($tile['title']); ?></span>
+                        <span class="cook-meal-tile-description"><?php echo esc_html($tile['description']); ?></span>
+                        <span class="cook-meal-tile-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
 </main>
 <?php
 get_footer();
-
