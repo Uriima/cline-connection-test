@@ -851,8 +851,7 @@ a {
   color: var(--cook-primary-dark);
 }
 
-.recipe-card.is-active,
-.market-card.is-active {
+.recipe-card.is-active {
   border-color: var(--cook-primary);
   box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.08);
 }
