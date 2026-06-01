@@ -1342,3 +1342,269 @@ textarea {
     right: 0;
   }
 }
+
+/* Cook Your Meal guided workflow. */
+.cook-meal-flow {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cook-flow-steps {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.25rem 0 0.55rem;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.cook-flow-step {
+  min-width: max-content;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--cook-border);
+  border-radius: 999px;
+  color: var(--cook-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.cook-flow-step.is-active {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange-soft);
+  color: var(--cook-orange-dark);
+}
+
+.cook-flow-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.cook-flow-main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.cook-flow-card,
+.cook-meal-summary,
+.cook-progress-card,
+.cook-dispatch-card,
+.cook-feedback-card {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-md);
+  background: #fff;
+  box-shadow: var(--cook-shadow-card);
+}
+
+.cook-flow-card h2,
+.cook-meal-summary h2,
+.cook-flow-card h3,
+.cook-progress-card h3,
+.cook-dispatch-card h3,
+.cook-feedback-card h3 {
+  margin: 0;
+}
+
+.cook-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.cook-flow-tile {
+  display: flex;
+  min-height: 94px;
+  padding: 1rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-md);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #fff;
+  color: var(--cook-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cook-flow-tile:hover,
+.cook-flow-tile:focus-visible,
+.cook-flow-tile-active {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange-soft);
+  box-shadow: var(--cook-shadow-card);
+  color: var(--cook-orange-dark);
+  transform: translateY(-2px);
+}
+
+.cook-flow-note,
+.cook-inline-cart p,
+.cook-payment-success p,
+.cook-progress-card p,
+.cook-dispatch-card p {
+  margin: 0;
+  color: var(--cook-muted);
+  line-height: 1.6;
+}
+
+.cook-ingredient-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.cook-ingredient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-sm);
+  align-items: center;
+}
+
+.cook-ingredient-row.is-removed {
+  display: none;
+}
+
+.cook-ingredient-row span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--cook-muted);
+  font-size: 0.88rem;
+}
+
+.cook-ingredient-qty {
+  display: grid;
+  grid-template-columns: 38px minmax(26px, auto) 38px;
+  gap: 0.25rem;
+  align-items: center;
+  text-align: center;
+}
+
+.cook-ingredient-qty button,
+.cook-ingredient-remove {
+  min-height: 38px;
+  border: 1px solid var(--cook-orange-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cook-orange-dark);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.cook-ingredient-remove {
+  padding: 0.45rem 0.65rem;
+}
+
+.cook-ingredient-qty button:hover,
+.cook-ingredient-qty button:focus-visible,
+.cook-ingredient-remove:hover,
+.cook-ingredient-remove:focus-visible {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange-soft);
+}
+
+.cook-meal-summary {
+  position: sticky;
+  top: 135px;
+}
+
+.cook-meal-summary-total {
+  color: var(--cook-orange-dark);
+  font-size: 1.65rem;
+}
+
+.cook-inline-cart,
+.cook-cart-meal-costs,
+.cook-payment-success,
+.cook-progress-list,
+.cook-dispatch-card dl,
+.cook-issue-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cook-payment-options,
+.cook-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.cook-progress-list {
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+.cook-progress-list .is-active::marker {
+  color: var(--cook-orange);
+}
+
+.cook-dispatch-card dl,
+.cook-dispatch-card dd {
+  margin: 0;
+}
+
+.cook-dispatch-card dl div {
+  display: grid;
+  gap: 0.2rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--cook-border);
+}
+
+.cook-dispatch-card dt {
+  color: var(--cook-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+@media (max-width: 860px) {
+  .cook-flow-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cook-meal-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .cook-flow-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cook-ingredient-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cook-ingredient-remove {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .cook-payment-options,
+  .cook-delivery-actions {
+    display: grid;
+  }
+
+  .cook-payment-options .button,
+  .cook-delivery-actions .button,
+  .cook-meal-summary .button,
+  .cook-inline-cart .button {
+    width: 100%;
+  }
+}
+
+.cook-meal-flow [hidden],
+.cook-meal-checkout[hidden],
+.cook-meal-checkout [hidden],
+.cook-cart-meal-costs[hidden] {
+  display: none !important;
+}

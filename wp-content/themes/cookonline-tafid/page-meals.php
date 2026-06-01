@@ -4,7 +4,7 @@ $tiles = array(
     array(
         'title'       => __('Cook your meal', 'cookonline-tafid'),
         'description' => __('Build an ingredient basket around common home-cooked dishes before checkout.', 'cookonline-tafid'),
-        'href'        => '#',
+        'href'        => cookonline_tafid_page_url('cook-your-meal'),
     ),
     array(
         'title'       => __('Buy ingredients from local market', 'cookonline-tafid'),

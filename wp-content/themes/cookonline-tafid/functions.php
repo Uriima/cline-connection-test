@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.13');
+define('COOKONLINE_TAFID_VERSION', '1.0.14');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
