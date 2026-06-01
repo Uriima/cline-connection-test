@@ -380,7 +380,81 @@ function initSigninPage() {
   }
 }
 
+function initHeaderInteractions() {
+  const loginToggle = document.querySelector("[data-header-login-toggle]");
+  const loginMenu = document.querySelector("[data-header-login-menu]");
+  const locationToggle = document.querySelector("[data-header-location-toggle]");
+  const locationMenu = document.querySelector("[data-header-location-menu]");
+  const searchInput = document.querySelector("[data-header-search]");
+  const suggestions = document.querySelector("[data-header-suggestions]");
+  const menus = [
+    [loginToggle, loginMenu],
+    [locationToggle, locationMenu],
+  ];
+
+  const closeMenus = (exceptMenu = null) => {
+    menus.forEach(([toggle, menu]) => {
+      if (!toggle || !menu || menu === exceptMenu) {
+        return;
+      }
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  };
+
+  const closeSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    suggestions.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+  };
+
+  menus.forEach(([toggle, menu]) => {
+    if (!toggle || !menu) {
+      return;
+    }
+
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      const shouldOpen = menu.hidden;
+      closeMenus(menu);
+      closeSuggestions();
+      menu.hidden = !shouldOpen;
+      toggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+    });
+  });
+
+  const openSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    closeMenus();
+    suggestions.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  };
+
+  searchInput?.addEventListener("focus", openSuggestions);
+  searchInput?.addEventListener("input", openSuggestions);
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.(".cook-site-header")) {
+      closeMenus();
+      closeSuggestions();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    closeMenus();
+    closeSuggestions();
+  });
+}
+
 function init() {
+  initHeaderInteractions();
   updateHeaderCart();
   syncProductControls();
   bindGlobalCartControls();
