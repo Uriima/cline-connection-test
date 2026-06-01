@@ -1,97 +1,121 @@
 <?php
 get_header();
-$ingredients = array(
-    array('key' => 'egusi', 'name' => 'Egusi', 'unit' => '1 paint bucket', 'price' => 6500, 'optional' => false),
-    array('key' => 'pepper', 'name' => 'Pepper', 'unit' => '1 paint bucket', 'price' => 2500, 'optional' => false),
-    array('key' => 'tomatoes', 'name' => 'Tomatoes', 'unit' => '1 paint bucket', 'price' => 4000, 'optional' => false),
-    array('key' => 'palm-oil', 'name' => 'Palm oil', 'unit' => '1 bottle', 'price' => 1800, 'optional' => false),
-    array('key' => 'crayfish', 'name' => 'Crayfish', 'unit' => '1 cup', 'price' => 1500, 'optional' => false),
-    array('key' => 'stockfish', 'name' => 'Stockfish', 'unit' => '1 piece', 'price' => 3500, 'optional' => true),
-    array('key' => 'dry-fish', 'name' => 'Dry fish', 'unit' => '1 piece', 'price' => 3000, 'optional' => true),
-    array('key' => 'maggi-cubes', 'name' => 'Maggi cubes', 'unit' => '1 pack', 'price' => 900, 'optional' => false),
-    array('key' => 'salt', 'name' => 'Salt', 'unit' => '1 pack', 'price' => 500, 'optional' => false),
-    array('key' => 'ugwu', 'name' => 'Ugwu', 'unit' => '1 bunch', 'price' => 500, 'optional' => true),
-);
+$meal_types = cookonline_get_meal_types();
+$servings = cookonline_get_serving_options();
+$delivery_cities = cookonline_get_delivery_cities();
 ?>
 <main class="site-main" id="siteMain" data-cook-page="cook-your-meal">
     <section class="page-section">
-        <div class="page-container cook-meal-flow" data-cook-meal-flow>
+        <div class="page-container cook-meal-builder" data-cook-meal-builder data-delivery-pricing="future-distance-pricing" data-cost-per-km="" data-cost-per-mile="">
             <div class="section-heading section-heading--compact">
                 <p class="eyebrow"><?php esc_html_e('COOK YOUR MEAL', 'cookonline-tafid'); ?></p>
                 <h1><?php esc_html_e('Cook your meal', 'cookonline-tafid'); ?></h1>
-                <p class="lead"><?php esc_html_e('Choose what you want to cook, select the ingredients, and place your order when you are ready.', 'cookonline-tafid'); ?></p>
+                <p class="lead"><?php esc_html_e('Choose a meal type, select servings, adjust ingredients, and send everything to your cart.', 'cookonline-tafid'); ?></p>
             </div>
 
             <ol class="cook-flow-steps" aria-label="<?php esc_attr_e('Cook your meal progress', 'cookonline-tafid'); ?>">
-                <?php foreach (array('Menu', 'Meal', 'Ingredients', 'Cart', 'Checkout', 'Progress', 'Delivery', 'Review') as $index => $step) : ?>
-                    <li class="cook-flow-step<?php echo 0 === $index ? ' is-active' : ''; ?>" data-flow-step="<?php echo esc_attr($index + 1); ?>"><?php echo esc_html(($index + 1) . '. ' . $step); ?></li>
+                <?php foreach (array('Meal', 'Type', 'Servings', 'Ingredients', 'Delivery', 'Cart') as $index => $step) : ?>
+                    <li class="cook-flow-step<?php echo 0 === $index ? ' is-active' : ''; ?>" data-builder-step="<?php echo esc_attr($index + 1); ?>"><?php echo esc_html(($index + 1) . '. ' . $step); ?></li>
                 <?php endforeach; ?>
             </ol>
 
-            <div class="cook-flow-layout">
-                <div class="cook-flow-main">
-                    <section class="cook-flow-card" aria-labelledby="cookMenuHeading">
-                        <p class="eyebrow"><?php esc_html_e('STEP 1', 'cookonline-tafid'); ?></p>
-                        <h2 id="cookMenuHeading"><?php esc_html_e('Choose a food menu', 'cookonline-tafid'); ?></h2>
-                        <div class="cook-flow-grid">
-                            <?php foreach (array('soup' => 'Soup', 'stew' => 'Stew', 'rice' => 'Rice') as $slug => $label) : ?>
-                                <button class="cook-flow-tile" type="button" data-meal-category="<?php echo esc_attr($slug); ?>">
-                                    <strong><?php echo esc_html($label); ?></strong>
-                                    <span aria-hidden="true">&rarr;</span>
-                                </button>
-                            <?php endforeach; ?>
+            <div class="cook-meal-builder-grid">
+                <div class="cook-meal-builder-main">
+                    <section class="cook-meal-builder-card">
+                        <p class="eyebrow"><?php esc_html_e('BUILD YOUR BASKET', 'cookonline-tafid'); ?></p>
+                        <div class="cook-meal-builder-fields">
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Meal type', 'cookonline-tafid'); ?></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-meal-type required>
+                                        <option value=""><?php esc_html_e('Select meal type', 'cookonline-tafid'); ?></option>
+                                        <?php foreach ($meal_types as $slug => $label) : ?>
+                                            <option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
+                            </label>
+
+                            <label class="cook-meal-builder-field" data-subtype-field hidden>
+                                <span data-subtype-label><?php esc_html_e('Meal type', 'cookonline-tafid'); ?></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-meal-subtype required disabled>
+                                        <option value=""><?php esc_html_e('Select type', 'cookonline-tafid'); ?></option>
+                                    </select>
+                                </span>
+                            </label>
+
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Number of servings', 'cookonline-tafid'); ?></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-serving-count required>
+                                        <?php foreach ($servings as $serving) : ?>
+                                            <option value="<?php echo esc_attr($serving); ?>"><?php echo esc_html(sprintf(_n('%d serving', '%d servings', $serving, 'cookonline-tafid'), $serving)); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
+                                <small><?php esc_html_e('1 serving means food portion for 1 adult.', 'cookonline-tafid'); ?></small>
+                            </label>
                         </div>
-                        <p class="cook-flow-note" data-category-placeholder hidden><?php esc_html_e('This cooking flow is being prepared.', 'cookonline-tafid'); ?></p>
                     </section>
 
-                    <section class="cook-flow-card" data-soup-section hidden aria-labelledby="cookSoupHeading">
-                        <p class="eyebrow"><?php esc_html_e('STEP 2', 'cookonline-tafid'); ?></p>
-                        <h2 id="cookSoupHeading"><?php esc_html_e('Choose a soup', 'cookonline-tafid'); ?></h2>
-                        <div class="cook-flow-grid">
-                            <?php foreach (array('native' => 'Native soup', 'egusi' => 'Egusi soup', 'ogbono' => 'Ogbono soup') as $slug => $label) : ?>
-                                <button class="cook-flow-tile" type="button" data-soup-option="<?php echo esc_attr($slug); ?>">
-                                    <strong><?php echo esc_html($label); ?></strong>
-                                    <span aria-hidden="true">&rarr;</span>
-                                </button>
-                            <?php endforeach; ?>
+                    <section class="cook-meal-builder-card cook-ingredient-builder" data-ingredient-section hidden>
+                        <div>
+                            <p class="eyebrow"><?php esc_html_e('INGREDIENTS', 'cookonline-tafid'); ?></p>
+                            <h2><?php esc_html_e('Suggested ingredient basket', 'cookonline-tafid'); ?></h2>
+                            <p class="cook-flow-note"><?php esc_html_e('Quantities scale with servings. Adjust any value or remove any ingredient before adding to cart.', 'cookonline-tafid'); ?></p>
                         </div>
-                        <p class="cook-flow-note" data-soup-placeholder hidden><?php esc_html_e('This soup ingredient basket is being prepared.', 'cookonline-tafid'); ?></p>
+                        <div class="cook-ingredient-list" data-ingredient-list></div>
                     </section>
 
-                    <section class="cook-flow-card" data-ingredient-section hidden aria-labelledby="cookIngredientHeading">
-                        <p class="eyebrow"><?php esc_html_e('STEP 3', 'cookonline-tafid'); ?></p>
-                        <h2 id="cookIngredientHeading"><?php esc_html_e('Egusi soup ingredients', 'cookonline-tafid'); ?></h2>
-                        <p class="cook-flow-note"><?php esc_html_e('Adjust quantities before adding to cart. Optional ingredients can be removed.', 'cookonline-tafid'); ?></p>
-                        <div class="cook-ingredient-list">
-                            <?php foreach ($ingredients as $ingredient) : ?>
-                                <article class="cook-ingredient-row" data-ingredient-row data-ingredient-key="<?php echo esc_attr($ingredient['key']); ?>" data-ingredient-name="<?php echo esc_attr($ingredient['name']); ?>" data-ingredient-unit="<?php echo esc_attr($ingredient['unit']); ?>" data-ingredient-price="<?php echo esc_attr($ingredient['price']); ?>" data-ingredient-optional="<?php echo $ingredient['optional'] ? '1' : '0'; ?>">
-                                    <div>
-                                        <strong><?php echo esc_html($ingredient['name']); ?></strong>
-                                        <span><?php echo esc_html($ingredient['unit']); ?> · <?php echo esc_html(cookonline_tafid_ngn($ingredient['price'])); ?></span>
-                                    </div>
-                                    <div class="cook-ingredient-qty">
-                                        <button type="button" data-ingredient-minus aria-label="<?php echo esc_attr(sprintf(__('Decrease %s quantity', 'cookonline-tafid'), $ingredient['name'])); ?>">&minus;</button>
-                                        <span data-ingredient-count>1</span>
-                                        <button type="button" data-ingredient-plus aria-label="<?php echo esc_attr(sprintf(__('Increase %s quantity', 'cookonline-tafid'), $ingredient['name'])); ?>">+</button>
-                                    </div>
-                                    <?php if ($ingredient['optional']) : ?>
-                                        <button class="cook-ingredient-remove" type="button" data-ingredient-remove><?php esc_html_e('Remove', 'cookonline-tafid'); ?></button>
-                                    <?php endif; ?>
-                                </article>
-                            <?php endforeach; ?>
+                    <section class="cook-meal-builder-card cook-delivery-estimate">
+                        <div>
+                            <p class="eyebrow"><?php esc_html_e('DELIVERY', 'cookonline-tafid'); ?></p>
+                            <h2><?php esc_html_e('Delivery location', 'cookonline-tafid'); ?></h2>
+                            <p class="cook-flow-note"><?php esc_html_e('Delivery cost will be estimated based on distance when checkout pricing is enabled.', 'cookonline-tafid'); ?></p>
+                        </div>
+                        <div class="cook-meal-builder-fields">
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Delivery city', 'cookonline-tafid'); ?></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-delivery-city required>
+                                        <option value=""><?php esc_html_e('Select delivery city', 'cookonline-tafid'); ?></option>
+                                        <?php foreach ($delivery_cities as $slug => $label) : ?>
+                                            <option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
+                            </label>
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Delivery area / address', 'cookonline-tafid'); ?></span>
+                                <input type="text" data-delivery-area required>
+                            </label>
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Optional landmark', 'cookonline-tafid'); ?></span>
+                                <input type="text" data-delivery-landmark>
+                            </label>
+                            <p class="cook-distance-placeholder" data-delivery-distance><?php esc_html_e('Distance calculation: enabled later with Google Maps pricing.', 'cookonline-tafid'); ?></p>
                         </div>
                     </section>
                 </div>
 
-                <aside class="cook-meal-summary" aria-label="<?php esc_attr_e('Meal order summary', 'cookonline-tafid'); ?>">
-                    <p class="eyebrow"><?php esc_html_e('ESTIMATE', 'cookonline-tafid'); ?></p>
-                    <h2><?php esc_html_e('Egusi soup basket', 'cookonline-tafid'); ?></h2>
-                    <p><?php esc_html_e('Ingredient subtotal', 'cookonline-tafid'); ?></p>
+                <aside class="cook-meal-summary">
+                    <p class="eyebrow"><?php esc_html_e('SUMMARY', 'cookonline-tafid'); ?></p>
+                    <h2 data-meal-summary-title><?php esc_html_e('Select a meal to begin', 'cookonline-tafid'); ?></h2>
+                    <dl class="cook-meal-summary-list">
+                        <div><dt><?php esc_html_e('Servings', 'cookonline-tafid'); ?></dt><dd data-meal-summary-servings>1</dd></div>
+                        <div><dt><?php esc_html_e('Ingredients', 'cookonline-tafid'); ?></dt><dd data-meal-summary-count>0</dd></div>
+                        <div><dt><?php esc_html_e('Delivery', 'cookonline-tafid'); ?></dt><dd><?php esc_html_e('Distance estimate at checkout', 'cookonline-tafid'); ?></dd></div>
+                    </dl>
+                    <p><?php esc_html_e('Estimated ingredient subtotal', 'cookonline-tafid'); ?></p>
                     <strong class="cook-meal-summary-total" data-meal-subtotal><?php echo esc_html(cookonline_tafid_ngn(0)); ?></strong>
-                    <button class="button button-primary" type="button" data-process-order disabled><?php esc_html_e('Process order', 'cookonline-tafid'); ?></button>
-                    <div class="cook-inline-cart" data-meal-cart-summary hidden>
-                        <p><?php esc_html_e('Your Egusi soup ingredients have been added to cart.', 'cookonline-tafid'); ?></p>
+                    <p class="cook-meal-validation notice-card notice-card--error" data-meal-validation hidden></p>
+                    <button class="button button-primary" type="button" data-process-meal-order><?php esc_html_e('Add ingredients to cart', 'cookonline-tafid'); ?></button>
+                    <div class="cook-meal-success" data-meal-cart-success hidden>
+                        <p><?php esc_html_e('Ingredients added to cart.', 'cookonline-tafid'); ?></p>
+                        <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>"><?php esc_html_e('View cart', 'cookonline-tafid'); ?></a>
                         <a class="button button-primary" href="<?php echo esc_url(cookonline_tafid_page_url('checkout')); ?>"><?php esc_html_e('Proceed to checkout', 'cookonline-tafid'); ?></a>
+                        <button class="cook-meal-continue" type="button" data-continue-editing><?php esc_html_e('Continue editing', 'cookonline-tafid'); ?></button>
                     </div>
                 </aside>
             </div>
