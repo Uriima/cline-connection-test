@@ -161,34 +161,6 @@ function bindGlobalCartControls() {
   });
 }
 
-function initMealTabs() {
-  const tabs = document.getElementById("mealTabs");
-  if (!tabs) {
-    return;
-  }
-
-  const activate = (key) => {
-    tabs.querySelectorAll("[data-tab-target]").forEach((button) => {
-      const active = button.dataset.tabTarget === key;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-selected", active ? "true" : "false");
-    });
-
-    tabs.querySelectorAll("[data-tab-panel]").forEach((panel) => {
-      panel.classList.toggle("is-active", panel.dataset.tabPanel === key);
-    });
-  };
-
-  tabs.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-tab-target]");
-    if (!button) {
-      return;
-    }
-
-    activate(button.dataset.tabTarget);
-  });
-}
-
 function initMarketCatalogue() {
   const grid = document.getElementById("marketProductGrid");
   if (!grid) {
@@ -198,6 +170,7 @@ function initMarketCatalogue() {
   const searchInput = document.querySelector("[data-product-search]");
   const sortSelect = document.querySelector("[data-sort-select]");
   const availabilitySelect = document.querySelector("[data-availability-filter]");
+  const productCount = document.querySelector("[data-product-count]");
   const cards = Array.from(grid.querySelectorAll("[data-product-card]"));
   let activeCategory = "all";
 
@@ -229,6 +202,9 @@ function initMarketCatalogue() {
     });
 
     sorted.forEach((card) => grid.appendChild(card));
+    if (productCount) {
+      productCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+    }
   };
 
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
@@ -262,12 +238,31 @@ function renderCartPage() {
     detailState.hidden = true;
     itemsTarget.innerHTML = "";
     subtotalTarget.textContent = formatMoney(0);
+    const mealCosts = document.getElementById("cookMealCartCosts");
+    if (mealCosts) {
+      mealCosts.hidden = true;
+    }
     return;
   }
 
   emptyState.hidden = true;
   detailState.hidden = false;
-  subtotalTarget.textContent = formatMoney(cartTotal(cart));
+  const subtotal = cartTotal(cart);
+  subtotalTarget.textContent = formatMoney(subtotal);
+
+  const mealCosts = document.getElementById("cookMealCartCosts");
+  const mealServiceCharge = document.getElementById("cookMealServiceCharge");
+  const mealEstimatedTotal = document.getElementById("cookMealEstimatedTotal");
+  const hasCookMealItems = cart.some((item) => item.source === "cook-your-meal");
+  if (mealCosts) {
+    mealCosts.hidden = !hasCookMealItems;
+  }
+  if (hasCookMealItems && mealServiceCharge && mealEstimatedTotal) {
+    // Phase 2 hook: move this configurable percentage and distance-based delivery fee to the backend.
+    const serviceCharge = Math.round(subtotal * 0.05);
+    mealServiceCharge.textContent = formatMoney(serviceCharge);
+    mealEstimatedTotal.textContent = formatMoney(subtotal + serviceCharge);
+  }
 
   itemsTarget.innerHTML = cart
     .map(
@@ -404,11 +399,255 @@ function initSigninPage() {
   }
 }
 
+function initCookMealFlow() {
+  const flow = document.querySelector("[data-cook-meal-flow]");
+  if (!flow) {
+    return;
+  }
+
+  const soupSection = flow.querySelector("[data-soup-section]");
+  const ingredientSection = flow.querySelector("[data-ingredient-section]");
+  const categoryPlaceholder = flow.querySelector("[data-category-placeholder]");
+  const soupPlaceholder = flow.querySelector("[data-soup-placeholder]");
+  const subtotalTarget = flow.querySelector("[data-meal-subtotal]");
+  const processButton = flow.querySelector("[data-process-order]");
+  const cartSummary = flow.querySelector("[data-meal-cart-summary]");
+  const ingredientRows = Array.from(flow.querySelectorAll("[data-ingredient-row]"));
+
+  const setStep = (step) => {
+    flow.querySelectorAll("[data-flow-step]").forEach((item) => {
+      item.classList.toggle("is-active", Number(item.dataset.flowStep) <= step);
+    });
+  };
+
+  const calculateSubtotal = () => {
+    const subtotal = ingredientRows.reduce((sum, row) => {
+      if (row.classList.contains("is-removed")) {
+        return sum;
+      }
+      return sum + Number(row.dataset.ingredientPrice || 0) * Number(row.querySelector("[data-ingredient-count]")?.textContent || 0);
+    }, 0);
+    if (subtotalTarget) {
+      subtotalTarget.textContent = formatMoney(subtotal);
+    }
+    return subtotal;
+  };
+
+  flow.querySelectorAll("[data-meal-category]").forEach((button) => {
+    button.addEventListener("click", () => {
+      flow.querySelectorAll("[data-meal-category]").forEach((item) => item.classList.remove("cook-flow-tile-active"));
+      button.classList.add("cook-flow-tile-active");
+      const isSoup = button.dataset.mealCategory === "soup";
+      soupSection.hidden = !isSoup;
+      ingredientSection.hidden = true;
+      categoryPlaceholder.hidden = isSoup;
+      soupPlaceholder.hidden = true;
+      processButton.disabled = true;
+      cartSummary.hidden = true;
+      setStep(isSoup ? 2 : 1);
+    });
+  });
+
+  flow.querySelectorAll("[data-soup-option]").forEach((button) => {
+    button.addEventListener("click", () => {
+      flow.querySelectorAll("[data-soup-option]").forEach((item) => item.classList.remove("cook-flow-tile-active"));
+      button.classList.add("cook-flow-tile-active");
+      const isEgusi = button.dataset.soupOption === "egusi";
+      ingredientSection.hidden = !isEgusi;
+      soupPlaceholder.hidden = isEgusi;
+      processButton.disabled = !isEgusi;
+      cartSummary.hidden = true;
+      setStep(isEgusi ? 3 : 2);
+      calculateSubtotal();
+    });
+  });
+
+  ingredientRows.forEach((row) => {
+    const count = row.querySelector("[data-ingredient-count]");
+    row.querySelector("[data-ingredient-minus]")?.addEventListener("click", () => {
+      count.textContent = String(Math.max(1, Number(count.textContent || 1) - 1));
+      calculateSubtotal();
+    });
+    row.querySelector("[data-ingredient-plus]")?.addEventListener("click", () => {
+      count.textContent = String(Number(count.textContent || 1) + 1);
+      calculateSubtotal();
+    });
+    row.querySelector("[data-ingredient-remove]")?.addEventListener("click", () => {
+      row.classList.add("is-removed");
+      calculateSubtotal();
+    });
+  });
+
+  processButton?.addEventListener("click", () => {
+    const selectedItems = ingredientRows
+      .filter((row) => !row.classList.contains("is-removed"))
+      .map((row) => ({
+        key: `cook-your-meal-egusi-${row.dataset.ingredientKey}`,
+        name: row.dataset.ingredientName,
+        unit: row.dataset.ingredientUnit,
+        price: Number(row.dataset.ingredientPrice || 0),
+        quantity: Number(row.querySelector("[data-ingredient-count]")?.textContent || 1),
+        category: "Egusi soup ingredient",
+        source: "cook-your-meal",
+        mealType: "Egusi soup",
+      }));
+    const selectedKeys = new Set(selectedItems.map((item) => item.key));
+    const retainedCart = readCart().filter((item) => !item.key.startsWith("cook-your-meal-egusi-") || selectedKeys.has(item.key));
+    const mergedCart = retainedCart.filter((item) => !selectedKeys.has(item.key)).concat(selectedItems);
+    writeCart(mergedCart);
+    cartSummary.hidden = false;
+    setStep(4);
+  });
+
+  calculateSubtotal();
+}
+
+function initCookMealCheckout() {
+  const flow = document.querySelector("[data-cook-meal-checkout]");
+  if (!flow) {
+    return;
+  }
+
+  const hasCookMealItems = readCart().some((item) => item.source === "cook-your-meal");
+  flow.hidden = !hasCookMealItems;
+  if (!hasCookMealItems) {
+    return;
+  }
+
+  const paymentSuccess = flow.querySelector("[data-payment-success]");
+  const progress = flow.querySelector("[data-cook-progress]");
+  const dispatch = flow.querySelector("[data-dispatch-card]");
+  const feedback = flow.querySelector("[data-feedback-card]");
+  const issueForm = flow.querySelector("[data-issue-form]");
+  const deliveryMessage = flow.querySelector("[data-delivery-message]");
+
+  flow.querySelectorAll("[data-payment-placeholder]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const year = new Date().getFullYear();
+      paymentSuccess.hidden = false;
+      paymentSuccess.querySelector("[data-meal-order-number]").textContent = `CO-${year}-000001`;
+    });
+  });
+
+  flow.querySelector("[data-cook-now]")?.addEventListener("click", () => {
+    progress.hidden = false;
+  });
+
+  flow.querySelector("[data-show-dispatch]")?.addEventListener("click", () => {
+    dispatch.hidden = false;
+  });
+
+  flow.querySelector("[data-confirm-delivery]")?.addEventListener("click", () => {
+    deliveryMessage.hidden = false;
+    deliveryMessage.textContent = "Order receipt confirmed. Thank you.";
+    issueForm.hidden = true;
+    feedback.hidden = false;
+  });
+
+  flow.querySelector("[data-report-issue]")?.addEventListener("click", () => {
+    issueForm.hidden = false;
+    issueForm.querySelector("[data-issue-reason]")?.focus();
+  });
+
+  issueForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!issueForm.reportValidity()) {
+      return;
+    }
+    deliveryMessage.hidden = false;
+    deliveryMessage.textContent = "Your issue report has been recorded for support follow-up.";
+    feedback.hidden = false;
+  });
+
+  feedback?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!feedback.reportValidity()) {
+      return;
+    }
+    feedback.querySelector("[data-feedback-success]").hidden = false;
+  });
+}
+
+function initHeaderInteractions() {
+  const loginToggle = document.querySelector("[data-header-login-toggle]");
+  const loginMenu = document.querySelector("[data-header-login-menu]");
+  const locationToggle = document.querySelector("[data-header-location-toggle]");
+  const locationMenu = document.querySelector("[data-header-location-menu]");
+  const searchInput = document.querySelector("[data-header-search]");
+  const suggestions = document.querySelector("[data-header-suggestions]");
+  const menus = [
+    [loginToggle, loginMenu],
+    [locationToggle, locationMenu],
+  ];
+
+  const closeMenus = (exceptMenu = null) => {
+    menus.forEach(([toggle, menu]) => {
+      if (!toggle || !menu || menu === exceptMenu) {
+        return;
+      }
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  };
+
+  const closeSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    suggestions.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+  };
+
+  menus.forEach(([toggle, menu]) => {
+    if (!toggle || !menu) {
+      return;
+    }
+
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      const shouldOpen = menu.hidden;
+      closeMenus(menu);
+      closeSuggestions();
+      menu.hidden = !shouldOpen;
+      toggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+    });
+  });
+
+  const openSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    closeMenus();
+    suggestions.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  };
+
+  searchInput?.addEventListener("focus", openSuggestions);
+  searchInput?.addEventListener("input", openSuggestions);
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.(".cook-site-header")) {
+      closeMenus();
+      closeSuggestions();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    closeMenus();
+    closeSuggestions();
+  });
+}
+
 function init() {
+  initHeaderInteractions();
+  initCookMealFlow();
+  initCookMealCheckout();
   updateHeaderCart();
   syncProductControls();
   bindGlobalCartControls();
-  initMealTabs();
   initMarketCatalogue();
   renderCartPage();
   renderCheckoutPage();
