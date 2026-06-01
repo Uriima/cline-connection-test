@@ -3,7 +3,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.0');
+define('COOKONLINE_TAFID_VERSION', '1.0.16');
+
+add_filter('pre_get_document_title', function () {
+    return 'Online Food Market';
+});
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -30,14 +34,13 @@ function cookonline_tafid_asset_path($relative_path) {
 }
 
 function cookonline_tafid_footer_text() {
-    return 'CookOnline by Tafid ' . html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline by Tafid';
+    return html_entity_decode('&#169;', ENT_QUOTES, 'UTF-8') . ' 2026 CookOnline';
 }
 
 function cookonline_tafid_logo_url() {
     $candidates = array(
         'assets/images/cookonline_logo_transparent.png',
         'assets/images/cookonline_app_icon_transparent_1024.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {
@@ -53,7 +56,6 @@ function cookonline_tafid_app_icon_url() {
     $candidates = array(
         'assets/images/cookonline_app_icon_transparent_1024.png',
         'assets/images/cookonline_logo_transparent.png',
-        'assets/images/placeholder.svg',
     );
 
     foreach ($candidates as $candidate) {
@@ -133,6 +135,276 @@ function cookonline_tafid_seed_pages() {
 }
 add_action('init', 'cookonline_tafid_seed_pages');
 
+/**
+ * Lightweight theme-managed Cook Your Meal data. Phase 2 can migrate these
+ * settings into a CookOnline Core plugin without changing front-end helpers.
+ */
+function cookonline_get_meal_data_setting($key, $default = array()) {
+    $settings = get_option('cookonline_meal_data', array());
+    return isset($settings[$key]) && '' !== $settings[$key] ? $settings[$key] : $default;
+}
+
+function cookonline_get_delivery_areas() {
+    $defaults = array(
+        'd-line' => 'D-Line / Oromineke-Ezimgbu', 'old-gra' => 'Old GRA / Ogbumnuabali', 'town' => 'Town / Port Harcourt Township',
+        'borokiri' => 'Borokiri', 'oroworukwo' => 'Oroworukwo', 'mile-3' => 'Mile 3 / Nkpolu Oroworukwo', 'ogbunabali' => 'Ogbunabali / Oroabali',
+        'orogbum' => 'Orogbum', 'rumukalagbor' => 'Rumukalagbor', 'abuloma' => 'Abuloma / Amadi-Ama', 'eliozu' => 'Eliozu / Elimgbu',
+        'rumuokwurusi' => 'Rumuokwurusi / Atali', 'elelenwo' => 'Elelenwo', 'woji' => 'Woji', 'rumuokoro' => 'Rumuokoro',
+        'rumuomasi' => 'Rumuomasi', 'rukpokwu' => 'Rukpokwu / Eneka', 'choba' => 'Choba / Alakahia', 'ozuoba' => 'Ozuoba / Ogbogoro',
+        'rumuolumeni' => 'Rumuolumeni', 'rumuodara' => 'Rumuodara', 'rumueme' => 'Rumueme', 'rumuigbo' => 'Rumuigbo',
+        'ada-george' => 'Ada George / Agip / Rumuokwuta',
+    );
+    return apply_filters('cookonline_delivery_areas', cookonline_get_meal_data_setting('delivery_areas', $defaults));
+}
+
+function cookonline_get_delivery_landmark_map() {
+    $defaults = array(
+        'd-line' => array('D-Line Junction', 'Olu Obasanjo Road'), 'old-gra' => array('Old GRA Junction', 'Forces Avenue'),
+        'town' => array('Town Market', 'Aggrey Road'), 'borokiri' => array('Borokiri Market', 'Creek Road'), 'oroworukwo' => array('Mile 3 Market', 'Ikwerre Road'),
+        'mile-3' => array('Mile 3 Market', 'Education Bus Stop'), 'ogbunabali' => array('Garrison Junction', 'Oroabali Road'), 'orogbum' => array('Orogbum Junction'),
+        'rumukalagbor' => array('Rumukalagbor Junction'), 'abuloma' => array('Abuloma Jetty', 'Amadi-Ama Roundabout'), 'eliozu' => array('Eliozu Flyover', 'Elimgbu Junction'),
+        'rumuokwurusi' => array('Rumuokwurusi Market', 'Atali Junction'), 'elelenwo' => array('Elelenwo Junction'), 'woji' => array('Woji Junction', 'YKC Junction'),
+        'rumuokoro' => array('Rumuokoro Roundabout', 'Rumuokoro Market'), 'rumuomasi' => array('Rumuomasi Junction'), 'rukpokwu' => array('Rukpokwu Roundabout', 'Eneka Road'),
+        'choba' => array('Choba Junction', 'University of Port Harcourt'), 'ozuoba' => array('Ozuoba Junction', 'Ogbogoro Junction'), 'rumuolumeni' => array('Rumuolumeni Junction'),
+        'rumuodara' => array('Rumuodara Junction'), 'rumueme' => array('Rumueme Junction'), 'rumuigbo' => array('Rumuigbo Junction'), 'ada-george' => array('Ada George Junction', 'Agip Junction'),
+    );
+    return apply_filters('cookonline_delivery_landmarks', cookonline_get_meal_data_setting('delivery_landmarks', $defaults));
+}
+
+function cookonline_get_landmarks_for_area($area) {
+    $landmarks = cookonline_get_delivery_landmark_map();
+    return $landmarks[sanitize_key($area)] ?? array();
+}
+
+function cookonline_get_delivery_rates() {
+    return array(
+        'mode' => 'future-distance-pricing',
+        'costPerKm' => (float) cookonline_get_meal_data_setting('delivery_rate_km', 0),
+        'costPerMile' => (float) cookonline_get_meal_data_setting('delivery_rate_mile', 0),
+    );
+}
+
+function cookonline_sanitize_meal_json_value($value) {
+    if (is_array($value)) {
+        $clean = array();
+        foreach ($value as $key => $item) {
+            $clean_key = is_int($key) ? $key : sanitize_key($key);
+            $clean[$clean_key] = cookonline_sanitize_meal_json_value($item);
+        }
+        return $clean;
+    }
+    if (is_numeric($value) || is_bool($value)) {
+        return $value;
+    }
+    return sanitize_text_field((string) $value);
+}
+
+function cookonline_sanitize_meal_data($input) {
+    $clean = array();
+    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_areas', 'delivery_landmarks');
+    foreach ($json_fields as $field) {
+        $decoded = json_decode(wp_unslash((string) ($input[$field] ?? '')), true);
+        if (is_array($decoded)) {
+            $clean[$field] = cookonline_sanitize_meal_json_value($decoded);
+        } else {
+            add_settings_error('cookonline_meal_data', $field, sprintf(__('The %s field must contain valid JSON.', 'cookonline-tafid'), str_replace('_', ' ', $field)));
+        }
+    }
+    $clean['delivery_rate_km'] = max(0, (float) ($input['delivery_rate_km'] ?? 0));
+    $clean['delivery_rate_mile'] = max(0, (float) ($input['delivery_rate_mile'] ?? 0));
+    return $clean;
+}
+
+function cookonline_meal_data_admin_defaults() {
+    return array(
+        'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'],
+        'serving_options' => cookonline_get_serving_options(), 'seasoning_options' => cookonline_get_seasoning_options(), 'leaf_options' => cookonline_get_leaf_options(),
+        'oil_options' => cookonline_get_oil_options(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
+        'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
+    );
+}
+
+function cookonline_render_meal_data_admin_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $settings = array_merge(cookonline_meal_data_admin_defaults(), get_option('cookonline_meal_data', array()));
+    $json_fields = array(
+        'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides',
+        'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants',
+        'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
+    );
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e('CookOnline Meal Data', 'cookonline-tafid'); ?></h1>
+        <p><?php esc_html_e('Edit structured JSON defaults for the Cook Your Meal builder. Keep slugs stable when orders may already reference them.', 'cookonline-tafid'); ?></p>
+        <form action="options.php" method="post">
+            <?php settings_fields('cookonline_meal_data_group'); ?>
+            <?php foreach ($json_fields as $field => $label) : ?>
+                <h2><?php echo esc_html($label); ?></h2>
+                <textarea class="large-text code" name="cookonline_meal_data[<?php echo esc_attr($field); ?>]" rows="8"><?php echo esc_textarea(wp_json_encode($settings[$field], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); ?></textarea>
+            <?php endforeach; ?>
+            <h2><?php esc_html_e('Future delivery pricing', 'cookonline-tafid'); ?></h2>
+            <label><?php esc_html_e('Rate per km', 'cookonline-tafid'); ?> <input type="number" min="0" step="0.01" name="cookonline_meal_data[delivery_rate_km]" value="<?php echo esc_attr($settings['delivery_rate_km']); ?>"></label>
+            <label style="margin-left:1rem"><?php esc_html_e('Rate per mile', 'cookonline-tafid'); ?> <input type="number" min="0" step="0.01" name="cookonline_meal_data[delivery_rate_mile]" value="<?php echo esc_attr($settings['delivery_rate_mile']); ?>"></label>
+            <?php submit_button(); ?>
+        </form>
+    </div>
+    <?php
+}
+
+add_action('admin_init', function () {
+    register_setting('cookonline_meal_data_group', 'cookonline_meal_data', array('sanitize_callback' => 'cookonline_sanitize_meal_data'));
+});
+add_action('admin_menu', function () {
+    add_theme_page(__('Cook Meal Data', 'cookonline-tafid'), __('Cook Meal Data', 'cookonline-tafid'), 'manage_options', 'cookonline-meal-data', 'cookonline_render_meal_data_admin_page');
+});
+
+/**
+ * Cook Your Meal Phase 1 configuration.
+ * TODO: Move these meal types, recipes, serving multipliers, variants, and
+ * delivery cost-per-km / cost-per-mile settings into a CookOnline Core plugin admin screen.
+ */
+function cookonline_get_meal_types() {
+    $defaults = array(
+        'soup' => 'Soup', 'stew' => 'Stew', 'rice' => 'Rice', 'porridge' => 'Porridge',
+        'swallow' => 'Swallow', 'beans' => 'Beans', 'pasta' => 'Pasta', 'yam' => 'Yam',
+        'plantain' => 'Plantain', 'noodles' => 'Noodles', 'salad' => 'Salad', 'breakfast' => 'Breakfast',
+    );
+    return apply_filters('cookonline_meal_types', cookonline_get_meal_data_setting('meal_types', $defaults));
+}
+
+function cookonline_get_meal_subtypes($meal_type = '') {
+    $subtypes = array(
+        'soup' => array('egusi-soup' => 'Egusi soup', 'ogbono-soup' => 'Ogbono soup', 'okra-soup' => 'Okra soup', 'vegetable-soup' => 'Vegetable soup', 'afang-soup' => 'Afang soup', 'edikang-ikong' => 'Edikang Ikong', 'bitterleaf-soup' => 'Bitterleaf soup', 'oha-soup' => 'Oha soup', 'nsala-white-soup' => 'Nsala / White soup', 'banga-soup' => 'Banga soup', 'native-soup' => 'Native soup', 'fisherman-soup' => 'Fisherman soup', 'pepper-soup' => 'Pepper soup', 'efo-riro' => 'Efo riro', 'ewedu' => 'Ewedu', 'gbegiri' => 'Gbegiri', 'groundnut-soup' => 'Groundnut soup', 'ora-soup' => 'Ora soup', 'atama-soup' => 'Atama soup', 'editan-soup' => 'Editan soup', 'ofe-akwu' => 'Ofe Akwu', 'ofe-owerri' => 'Ofe Owerri', 'ofe-onugbu' => 'Ofe Onugbu', 'ukazi-soup' => 'Ukazi soup', 'draw-soup' => 'Draw soup', 'seafood-okra-soup' => 'Seafood okra soup'),
+        'stew' => array('tomato-stew' => 'Tomato stew', 'pepper-stew' => 'Pepper stew', 'chicken-stew' => 'Chicken stew', 'beef-stew' => 'Beef stew', 'fish-stew' => 'Fish stew', 'turkey-stew' => 'Turkey stew', 'ofada-stew' => 'Ofada stew', 'ayamase' => 'Ayamase', 'vegetable-stew' => 'Vegetable stew', 'egg-stew' => 'Egg stew', 'palm-oil-stew' => 'Palm oil stew'),
+        'rice' => array('white-rice' => 'White rice', 'jollof-rice' => 'Jollof rice', 'fried-rice' => 'Fried rice', 'coconut-rice' => 'Coconut rice', 'native-rice' => 'Native rice', 'ofada-rice' => 'Ofada rice', 'rice-and-beans' => 'Rice and beans', 'concoction-rice' => 'Concoction rice', 'banga-rice' => 'Banga rice'),
+        'porridge' => array('yam-porridge' => 'Yam porridge', 'plantain-porridge' => 'Plantain porridge', 'beans-porridge' => 'Beans porridge', 'potato-porridge' => 'Potato porridge', 'corn-porridge' => 'Corn porridge'),
+        'swallow' => array('garri-eba' => 'Garri / Eba', 'semo' => 'Semo', 'poundo-yam' => 'Poundo yam', 'wheat' => 'Wheat', 'fufu' => 'Fufu', 'amala' => 'Amala', 'starch' => 'Starch'),
+        'beans' => array('beans-porridge' => 'Beans porridge', 'beans-and-corn' => 'Beans and corn', 'moi-moi' => 'Moi moi', 'akara' => 'Akara', 'ewa-agoyin' => 'Ewa agoyin'),
+        'yam' => array('boiled-yam' => 'Boiled yam', 'fried-yam' => 'Fried yam', 'yam-porridge' => 'Yam porridge', 'yam-and-egg-sauce' => 'Yam and egg sauce'),
+        'plantain' => array('fried-plantain' => 'Fried plantain', 'boiled-plantain' => 'Boiled plantain', 'plantain-porridge' => 'Plantain porridge', 'roasted-plantain' => 'Roasted plantain'),
+        'pasta' => array('spaghetti' => 'Spaghetti', 'macaroni' => 'Macaroni', 'pasta-jollof' => 'Pasta jollof', 'stir-fry-pasta' => 'Stir-fry pasta'),
+        'noodles' => array('indomie-style-noodles' => 'Indomie-style noodles', 'noodles-with-egg' => 'Noodles with egg', 'noodles-with-vegetables' => 'Noodles with vegetables', 'noodles-with-sausage' => 'Noodles with sausage'),
+        'breakfast' => array('tea-and-bread' => 'Tea and bread', 'akara-and-pap' => 'Akara and pap', 'yam-and-egg' => 'Yam and egg', 'moi-moi-and-pap' => 'Moi moi and pap', 'noodles-and-egg' => 'Noodles and egg'),
+        'salad' => array('vegetable-salad' => 'Vegetable salad', 'coleslaw' => 'Coleslaw', 'fruit-salad' => 'Fruit salad'),
+    );
+    $subtypes = cookonline_get_meal_data_setting('meal_subtypes', $subtypes);
+    $subtypes = apply_filters('cookonline_meal_subtypes', $subtypes);
+    return $meal_type ? ($subtypes[$meal_type] ?? array()) : $subtypes;
+}
+
+function cookonline_get_seasoning_options() {
+    $defaults = array('Maggi', 'Maggi Chicken', 'Maggi Star', 'Knorr', 'Knorr Chicken', 'Royco', 'Onga', 'Terra', 'Benny', 'Mr Chef', 'Jumbo', 'Ajinomoto');
+    return apply_filters('cookonline_seasoning_options', cookonline_get_meal_data_setting('seasoning_options', $defaults));
+}
+
+function cookonline_get_leaf_options() {
+    $defaults = array('Ugwu leaf', 'Waterleaf', 'Green leaf', 'Bitterleaf', 'Scent leaf', 'Uziza leaf', 'Oha leaf', 'Afang leaf', 'Okazi / Ukazi leaf', 'Ewedu leaf', 'Spinach', 'Curry leaf', 'Pumpkin leaf');
+    return apply_filters('cookonline_leaf_options', cookonline_get_meal_data_setting('leaf_options', $defaults));
+}
+
+function cookonline_get_oil_options() {
+    return apply_filters('cookonline_oil_options', cookonline_get_meal_data_setting('oil_options', array('Palm oil', 'Groundnut oil')));
+}
+
+function cookonline_get_serving_options() {
+    return apply_filters('cookonline_serving_options', cookonline_get_meal_data_setting('serving_options', array(1, 2, 3, 4, 5, 6, 8, 10, 12)));
+}
+
+function cookonline_meal_ingredient($key, $name, $group, $quantity, $unit, $price, $optional = false, $variant = '') {
+    return compact('key', 'name', 'group', 'quantity', 'unit', 'price', 'optional', 'variant');
+}
+
+function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = '') {
+    $i = 'cookonline_meal_ingredient';
+    $seasoning = $i('seasoning', 'Seasoning', 'Seasoning', 1, 'pack', 900, false, 'seasoning');
+    $oil = $i('oil', 'Oil', 'Oil', 1, 'bottle', 1800, false, 'oil');
+    $salt = $i('salt', 'Salt', 'Seasoning', 1, 'pack', 500);
+    $base = array(
+        'soup' => array($i('egusi', 'Egusi', 'Soup base', 1, 'cup', 1800), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $oil, $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $i('stockfish', 'Stockfish', 'Protein', 1, 'piece', 3500, true)),
+        'stew' => array($i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'basket', 4000), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true), $i('ginger', 'Ginger', 'Seasoning', 1, 'piece', 300, true), $i('garlic', 'Garlic', 'Seasoning', 1, 'piece', 300, true), $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250, true), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250, true)),
+        'rice' => array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true)),
+        'porridge' => array($i('yam', 'Yam', 'Tubers', 1, 'portion', 1200), $oil, $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $i('dry-fish', 'Dry fish', 'Protein', 1, 'piece', 3000, true)),
+    );
+    $simple = array(
+        'swallow' => array($i('swallow', 'Swallow flour', 'Staple', 1, 'portion', 900)),
+        'beans' => array($i('beans', 'Beans', 'Protein', 1, 'cup', 950), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $salt),
+        'yam' => array($i('yam', 'Yam', 'Tubers', 1, 'portion', 1200), $salt, $oil),
+        'plantain' => array($i('plantain', 'Plantain', 'Fresh produce', 1, 'portion', 1000), $oil, $salt),
+        'pasta' => array($i('pasta', 'Pasta', 'Staple', 1, 'pack', 1200), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $seasoning, $salt),
+        'noodles' => array($i('noodles', 'Noodles', 'Staple', 1, 'pack', 800), $i('egg', 'Egg', 'Protein', 1, 'piece', 350, true), $i('vegetables', 'Vegetables', 'Fresh produce', 1, 'portion', 600, true)),
+        'breakfast' => array($i('bread', 'Bread', 'Breakfast', 1, 'loaf', 1200), $i('tea', 'Tea', 'Breakfast', 1, 'pack', 700)),
+        'salad' => array($i('vegetables', 'Mixed vegetables', 'Fresh produce', 1, 'portion', 1200), $i('dressing', 'Salad dressing', 'Seasoning', 1, 'bottle', 900, true)),
+    );
+    $templates = array_merge($base, $simple);
+    $soup_bases = array(
+        'egusi-soup' => array('egusi', 'Egusi', 1800), 'ogbono-soup' => array('ogbono', 'Ogbono', 1700),
+        'okra-soup' => array('okra', 'Okra', 900), 'vegetable-soup' => array('vegetable-base', 'Vegetable soup base', 1200),
+        'afang-soup' => array('afang-leaf', 'Afang leaf', 900), 'edikang-ikong' => array('waterleaf', 'Waterleaf', 700),
+        'bitterleaf-soup' => array('bitterleaf', 'Bitterleaf', 700), 'oha-soup' => array('oha-leaf', 'Oha leaf', 800),
+        'nsala-white-soup' => array('nsala-spices', 'Nsala spices', 1100), 'banga-soup' => array('banga-extract', 'Banga extract', 1800),
+        'native-soup' => array('native-soup-base', 'Native soup base', 1600), 'fisherman-soup' => array('seafood-mix', 'Seafood mix', 3200),
+        'pepper-soup' => array('pepper-soup-spices', 'Pepper soup spices', 1000), 'efo-riro' => array('efo-leaf', 'Efo leaf', 700),
+        'ewedu' => array('ewedu-leaf', 'Ewedu leaf', 650), 'gbegiri' => array('beans', 'Beans', 950),
+        'groundnut-soup' => array('groundnut', 'Groundnut', 1200), 'ora-soup' => array('ora-leaf', 'Ora leaf', 800),
+        'atama-soup' => array('atama-leaf', 'Atama leaf', 900), 'editan-soup' => array('editan-leaf', 'Editan leaf', 900),
+        'ofe-akwu' => array('palm-fruit-extract', 'Palm fruit extract', 1800), 'ofe-owerri' => array('ofe-owerri-base', 'Ofe Owerri base', 1800),
+        'ofe-onugbu' => array('bitterleaf', 'Bitterleaf', 700), 'ukazi-soup' => array('ukazi-leaf', 'Okazi / Ukazi leaf', 900),
+        'draw-soup' => array('okra', 'Okra', 900), 'seafood-okra-soup' => array('okra', 'Okra', 900),
+    );
+    if ('soup' === $meal_type && isset($soup_bases[$subtype])) {
+        list($key, $name, $price) = $soup_bases[$subtype];
+        $templates['soup'][0] = $i($key, $name, 'Soup base', 1, 'cup', $price);
+    }
+    if ('soup' === $meal_type) {
+        $templates['soup'][] = $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700);
+        $templates['soup'][] = $i('dry-fish', 'Dry fish', 'Protein', 1, 'piece', 3000, true);
+    }
+    if ('afang-soup' === $subtype) {
+        $templates['soup'][] = $i('waterleaf', 'Waterleaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
+    }
+    if ('edikang-ikong' === $subtype) {
+        $templates['soup'][] = $i('waterleaf', 'Waterleaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
+        $templates['soup'][] = $i('ugwu-leaf', 'Ugwu leaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
+    }
+    if ('jollof-rice' === $subtype) {
+        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $i('tomato-paste', 'Tomato paste', 'Fresh produce', 1, 'tin', 700), $seasoning, $salt, $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250), $i('bay-leaf', 'Bay leaf', 'Seasoning', 1, 'portion', 250, true), $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true));
+    }
+    if ('fried-rice' === $subtype) {
+        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('carrot', 'Carrot', 'Fresh produce', 1, 'cup', 500), $i('green-peas', 'Green peas', 'Fresh produce', 1, 'cup', 600), $i('sweet-corn', 'Sweet corn', 'Fresh produce', 1, 'cup', 650), $i('green-pepper', 'Green pepper', 'Fresh produce', 1, 'cup', 500), $oil, $seasoning, $salt, $i('liver', 'Liver', 'Protein', 1, 'portion', 1800, true), $i('chicken', 'Chicken', 'Protein', 1, 'portion', 3000, true));
+    }
+    if ('vegetable-soup' === $subtype) {
+        $templates['soup'][] = $i('extra-leaf', 'Additional leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf');
+    }
+    $configured = cookonline_get_meal_data_setting('ingredient_templates', array());
+    if ($meal_type && $subtype && isset($configured[$meal_type][$subtype]) && is_array($configured[$meal_type][$subtype])) {
+        $templates[$meal_type] = $configured[$meal_type][$subtype];
+    }
+    $templates = apply_filters('cookonline_meal_ingredient_templates', $templates, $meal_type, $subtype);
+    return $meal_type ? ($templates[$meal_type] ?? array()) : $templates;
+}
+
+function cookonline_get_meal_catalog() {
+    return array('meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes());
+}
+
+function cookonline_get_meal_builder_config() {
+    $recipes = array();
+    foreach (cookonline_get_meal_subtypes() as $meal_type => $subtypes) {
+        foreach ($subtypes as $subtype => $label) {
+            $recipes[$meal_type][$subtype] = cookonline_get_meal_ingredient_templates($meal_type, $subtype);
+        }
+    }
+    return array(
+        'mealTypes' => cookonline_get_meal_types(), 'subtypes' => cookonline_get_meal_subtypes(), 'recipes' => $recipes,
+        'seasoningOptions' => cookonline_get_seasoning_options(), 'leafOptions' => cookonline_get_leaf_options(),
+        'oilOptions' => cookonline_get_oil_options(), 'servingOptions' => cookonline_get_serving_options(),
+        'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
+        'deliveryPricing' => cookonline_get_delivery_rates(),
+    );
+}
+
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('cookonline-tafid-style', get_stylesheet_uri(), array(), COOKONLINE_TAFID_VERSION);
     wp_enqueue_style(
@@ -169,6 +441,7 @@ add_action('wp_enqueue_scripts', function () {
                 'userAgreement' => home_url('/user-agreement/'),
             ),
             'isLoggedIn'      => is_user_logged_in(),
+            'mealBuilder'     => cookonline_get_meal_builder_config(),
         )
     );
 });
@@ -671,35 +944,6 @@ function cookonline_tafid_market_context($market_slug) {
     );
 }
 
-function cookonline_tafid_get_meal_options() {
-    return array(
-        'cook' => array(
-            'title'       => 'Cook your meal',
-            'description' => 'Build an ingredient basket around common home-cooked dishes before checkout.',
-            'cta'         => 'Preview meal path',
-            'href'        => cookonline_tafid_page_url('cook-your-meal'),
-        ),
-        'market' => array(
-            'title'       => 'Buy ingredients from local market',
-            'description' => 'Choose your city, pick a market, and shop ingredient cards with cart-first flow.',
-            'cta'         => 'Shop ingredients',
-            'href'        => cookonline_tafid_page_url('markets'),
-        ),
-        'diet' => array(
-            'title'       => 'Get diets for specific health conditions',
-            'description' => 'Browse clean diet support suggestions and add relevant items to your cart later.',
-            'cta'         => 'View diet support',
-            'href'        => cookonline_tafid_page_url('diet-meals'),
-        ),
-        'monthly' => array(
-            'title'       => 'Plan family monthly meal',
-            'description' => 'Preview a simple planning flow and save it to an account only when you are ready.',
-            'cta'         => 'Preview monthly plan',
-            'href'        => cookonline_tafid_page_url('monthly-meal-plan'),
-        ),
-    );
-}
-
 function cookonline_tafid_placeholder_page_content($slug) {
     $content = array(
         'cook-your-meal' => array(
@@ -735,7 +979,7 @@ function cookonline_tafid_placeholder_page_content($slug) {
         'user-agreement' => array(
             'eyebrow' => 'AGREEMENT',
             'title'   => 'User Agreement',
-            'body'    => 'By using CookOnline by Tafid, you agree to provide accurate order details and use the marketplace responsibly.',
+            'body'    => 'By using CookOnline, you agree to provide accurate order details and use the marketplace responsibly.',
             'cta'     => array('label' => 'Back home', 'href' => home_url('/')),
         ),
     );
