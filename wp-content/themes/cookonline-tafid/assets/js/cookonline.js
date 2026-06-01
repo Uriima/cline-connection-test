@@ -161,34 +161,6 @@ function bindGlobalCartControls() {
   });
 }
 
-function initMealTabs() {
-  const tabs = document.getElementById("mealTabs");
-  if (!tabs) {
-    return;
-  }
-
-  const activate = (key) => {
-    tabs.querySelectorAll("[data-tab-target]").forEach((button) => {
-      const active = button.dataset.tabTarget === key;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-selected", active ? "true" : "false");
-    });
-
-    tabs.querySelectorAll("[data-tab-panel]").forEach((panel) => {
-      panel.classList.toggle("is-active", panel.dataset.tabPanel === key);
-    });
-  };
-
-  tabs.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-tab-target]");
-    if (!button) {
-      return;
-    }
-
-    activate(button.dataset.tabTarget);
-  });
-}
-
 function initMarketCatalogue() {
   const grid = document.getElementById("marketProductGrid");
   if (!grid) {
@@ -198,6 +170,7 @@ function initMarketCatalogue() {
   const searchInput = document.querySelector("[data-product-search]");
   const sortSelect = document.querySelector("[data-sort-select]");
   const availabilitySelect = document.querySelector("[data-availability-filter]");
+  const productCount = document.querySelector("[data-product-count]");
   const cards = Array.from(grid.querySelectorAll("[data-product-card]"));
   let activeCategory = "all";
 
@@ -229,6 +202,9 @@ function initMarketCatalogue() {
     });
 
     sorted.forEach((card) => grid.appendChild(card));
+    if (productCount) {
+      productCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+    }
   };
 
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
@@ -404,11 +380,84 @@ function initSigninPage() {
   }
 }
 
+function initHeaderInteractions() {
+  const loginToggle = document.querySelector("[data-header-login-toggle]");
+  const loginMenu = document.querySelector("[data-header-login-menu]");
+  const locationToggle = document.querySelector("[data-header-location-toggle]");
+  const locationMenu = document.querySelector("[data-header-location-menu]");
+  const searchInput = document.querySelector("[data-header-search]");
+  const suggestions = document.querySelector("[data-header-suggestions]");
+  const menus = [
+    [loginToggle, loginMenu],
+    [locationToggle, locationMenu],
+  ];
+
+  const closeMenus = (exceptMenu = null) => {
+    menus.forEach(([toggle, menu]) => {
+      if (!toggle || !menu || menu === exceptMenu) {
+        return;
+      }
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  };
+
+  const closeSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    suggestions.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+  };
+
+  menus.forEach(([toggle, menu]) => {
+    if (!toggle || !menu) {
+      return;
+    }
+
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      const shouldOpen = menu.hidden;
+      closeMenus(menu);
+      closeSuggestions();
+      menu.hidden = !shouldOpen;
+      toggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+    });
+  });
+
+  const openSuggestions = () => {
+    if (!searchInput || !suggestions) {
+      return;
+    }
+    closeMenus();
+    suggestions.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  };
+
+  searchInput?.addEventListener("focus", openSuggestions);
+  searchInput?.addEventListener("input", openSuggestions);
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.(".cook-site-header")) {
+      closeMenus();
+      closeSuggestions();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    closeMenus();
+    closeSuggestions();
+  });
+}
+
 function init() {
+  initHeaderInteractions();
   updateHeaderCart();
   syncProductControls();
   bindGlobalCartControls();
-  initMealTabs();
   initMarketCatalogue();
   renderCartPage();
   renderCheckoutPage();
