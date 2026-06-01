@@ -36,7 +36,7 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
             <form class="cook-search-form" method="get" action="<?php echo esc_url($markets_url); ?>">
                 <label class="screen-reader-text" for="headerIngredientSearch"><?php esc_html_e('Find an ingredient', 'cookonline-tafid'); ?></label>
                 <input class="cook-search-input" id="headerIngredientSearch" type="search" name="q" aria-label="<?php esc_attr_e('Find an ingredient', 'cookonline-tafid'); ?>" aria-controls="cookSearchSuggestions" aria-expanded="false" autocomplete="off" placeholder="<?php esc_attr_e('Find an ingredient', 'cookonline-tafid'); ?>" value="<?php echo esc_attr(wp_unslash($_GET['q'] ?? '')); ?>" data-header-search>
-                <button class="cook-search-button" type="submit" aria-label="<?php esc_attr_e('Search ingredients', 'cookonline-tafid'); ?>">&#128269;</button>
+                <button class="cook-search-button" type="submit" aria-label="<?php esc_attr_e('Search ingredients', 'cookonline-tafid'); ?>"><svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg></button>
             </form>
             <div class="cook-search-suggestions" id="cookSearchSuggestions" data-header-suggestions hidden>
                 <p class="cook-header-dropdown-title"><?php esc_html_e('Popular ingredients', 'cookonline-tafid'); ?></p>
@@ -51,7 +51,7 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
         <div class="cook-header-actions">
             <div class="cook-header-dropdown-wrap">
                 <a class="cook-header-control cook-header-toggle" href="<?php echo esc_url($sign_in_url); ?>" aria-controls="cookLoginMenu" aria-expanded="false" aria-haspopup="true" data-header-login-toggle>
-                    <span aria-hidden="true">&#128100;</span>
+                    <svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-3.5 3.1-5.5 7-5.5s6.2 2 7 5.5"></path></svg>
                     <span><?php esc_html_e('Sign in', 'cookonline-tafid'); ?></span>
                     <span class="cook-header-chevron" aria-hidden="true"></span>
                 </a>
@@ -69,7 +69,7 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
 
             <div class="cook-header-dropdown-wrap cook-header-dropdown-wrap--location">
                 <a class="cook-header-control cook-header-toggle" href="<?php echo esc_url($markets_url); ?>" aria-controls="cookLocationMenu" aria-expanded="false" aria-haspopup="true" data-header-location-toggle>
-                    <span aria-hidden="true">&#128205;</span>
+                    <svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"></path><circle cx="12" cy="10" r="2"></circle></svg>
                     <span><?php esc_html_e('Choose location', 'cookonline-tafid'); ?></span>
                     <span class="cook-header-chevron" aria-hidden="true"></span>
                 </a>
@@ -93,7 +93,7 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
         </div>
 
         <a class="cook-header-control cook-cart-button" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>" id="siteHeaderCart">
-            <span aria-hidden="true">&#128722;</span>
+            <svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.4L20 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle></svg>
             <span><?php esc_html_e('Cart', 'cookonline-tafid'); ?></span>
             <span class="cook-cart-button-meta" id="siteHeaderCartMeta" hidden></span>
         </a>
@@ -101,10 +101,10 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
 
     <nav class="cook-header-nav" aria-label="<?php esc_attr_e('Shopping navigation', 'cookonline-tafid'); ?>">
         <div class="cook-header-nav-inner">
-            <a href="<?php echo esc_url(cookonline_tafid_page_url('meals')); ?>"><?php esc_html_e('Meals', 'cookonline-tafid'); ?></a>
-            <a href="<?php echo esc_url($markets_url); ?>"><?php esc_html_e('Buy Ingredients', 'cookonline-tafid'); ?></a>
-            <a href="<?php echo esc_url(cookonline_tafid_page_url('partners')); ?>"><?php esc_html_e('Partners', 'cookonline-tafid'); ?></a>
-            <a href="<?php echo esc_url(home_url('/support/')); ?>"><?php esc_html_e('Support', 'cookonline-tafid'); ?></a>
+            <a class="cook-header-nav-link" href="<?php echo esc_url(cookonline_tafid_page_url('meals')); ?>"><?php esc_html_e('Meals', 'cookonline-tafid'); ?></a>
+            <a class="cook-header-nav-link" href="<?php echo esc_url($markets_url); ?>"><?php esc_html_e('Buy Ingredients', 'cookonline-tafid'); ?></a>
+            <a class="cook-header-nav-link" href="<?php echo esc_url(cookonline_tafid_page_url('partners')); ?>"><?php esc_html_e('Partners', 'cookonline-tafid'); ?></a>
+            <a class="cook-header-nav-link" href="<?php echo esc_url(home_url('/support/')); ?>"><?php esc_html_e('Support', 'cookonline-tafid'); ?></a>
         </div>
     </nav>
 </header>
