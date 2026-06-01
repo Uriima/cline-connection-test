@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.16');
+define('COOKONLINE_TAFID_VERSION', '1.0.17');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -144,6 +144,38 @@ function cookonline_get_meal_data_setting($key, $default = array()) {
     return isset($settings[$key]) && '' !== $settings[$key] ? $settings[$key] : $default;
 }
 
+function cookonline_get_delivery_cities() {
+    $defaults = array(
+        'port-harcourt' => array('label' => 'Port Harcourt', 'available' => true),
+        'lagos' => array('label' => 'Lagos', 'available' => false, 'status' => 'Coming soon'),
+        'abuja' => array('label' => 'Abuja', 'available' => false, 'status' => 'Coming soon'),
+    );
+    return apply_filters('cookonline_delivery_cities', cookonline_get_meal_data_setting('delivery_cities', $defaults));
+}
+
+function cookonline_get_ingredient_catalog() {
+    // Default thumbnail URLs use royalty-free Pexels photos and remain editable in Appearance → Cook Meal Data.
+    $defaults = array(
+        'egusi' => array('name' => 'Egusi', 'group' => 'Soup base', 'unit' => 'cup', 'price' => 1800, 'description' => 'Ground melon seed for rich Nigerian soups.', 'photo_url' => 'https://images.pexels.com/photos/4110256/pexels-photo-4110256.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'tomatoes' => array('name' => 'Tomatoes', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 700, 'description' => 'Fresh tomatoes for stew, soup, and rice bases.', 'photo_url' => 'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'pepper' => array('name' => 'Pepper', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 700, 'description' => 'Fresh pepper for heat and flavour.', 'photo_url' => 'https://images.pexels.com/photos/1435895/pexels-photo-1435895.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'onions' => array('name' => 'Onions', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 700, 'description' => 'Fresh onions for a balanced savoury base.', 'photo_url' => 'https://images.pexels.com/photos/4197445/pexels-photo-4197445.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'leaf' => array('name' => 'Leaf', 'group' => 'Leaf', 'unit' => 'bunch', 'price' => 500, 'description' => 'Choose a Nigerian leaf variety for your meal.', 'photo_url' => 'https://images.pexels.com/photos/2255925/pexels-photo-2255925.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'oil' => array('name' => 'Oil', 'group' => 'Oil', 'unit' => 'bottle', 'price' => 1800, 'description' => 'Choose palm oil or groundnut oil.', 'photo_url' => 'https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'crayfish' => array('name' => 'Crayfish', 'group' => 'Protein', 'unit' => 'cup', 'price' => 1500, 'description' => 'Dried crayfish for optional depth of flavour.', 'photo_url' => 'https://images.pexels.com/photos/725991/pexels-photo-725991.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'dry-fish' => array('name' => 'Dry fish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3000, 'description' => 'Optional dried fish for Nigerian soups and stews.', 'photo_url' => 'https://images.pexels.com/photos/3296280/pexels-photo-3296280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'stockfish' => array('name' => 'Stockfish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3500, 'description' => 'Optional stockfish for traditional soup flavour.', 'photo_url' => 'https://images.pexels.com/photos/3296280/pexels-photo-3296280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'seasoning' => array('name' => 'Seasoning', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 900, 'description' => 'Choose your preferred seasoning brand.', 'photo_url' => 'https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'salt' => array('name' => 'Salt', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 500, 'description' => 'Optional salt; remove it if you prefer.', 'photo_url' => 'https://images.pexels.com/photos/531446/pexels-photo-531446.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'rice' => array('name' => 'Rice', 'group' => 'Grains', 'unit' => 'cup', 'price' => 900, 'description' => 'Rice for jollof, fried rice, and other dishes.', 'photo_url' => 'https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'yam' => array('name' => 'Yam', 'group' => 'Tubers', 'unit' => 'portion', 'price' => 1200, 'description' => 'Fresh yam for porridge and yam meals.', 'photo_url' => 'https://images.pexels.com/photos/89247/pexels-photo-89247.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'protein' => array('name' => 'Protein', 'group' => 'Protein', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional meat or fish protein portion.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'tatashe' => array('name' => 'Tatashe', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 900, 'description' => 'Sweet red pepper for a full-bodied sauce base.', 'photo_url' => 'https://images.pexels.com/photos/1435895/pexels-photo-1435895.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'tomato-paste' => array('name' => 'Tomato paste', 'group' => 'Pantry', 'unit' => 'tin', 'price' => 700, 'description' => 'Tomato paste for jollof and stew depth.', 'photo_url' => 'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+    );
+    return apply_filters('cookonline_ingredient_catalog', cookonline_get_meal_data_setting('ingredient_catalog', $defaults));
+}
+
 function cookonline_get_delivery_areas() {
     $defaults = array(
         'd-line' => 'D-Line / Oromineke-Ezimgbu', 'old-gra' => 'Old GRA / Ogbumnuabali', 'town' => 'Town / Port Harcourt Township',
@@ -201,7 +233,7 @@ function cookonline_sanitize_meal_json_value($value) {
 
 function cookonline_sanitize_meal_data($input) {
     $clean = array();
-    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_areas', 'delivery_landmarks');
+    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks');
     foreach ($json_fields as $field) {
         $decoded = json_decode(wp_unslash((string) ($input[$field] ?? '')), true);
         if (is_array($decoded)) {
@@ -217,9 +249,9 @@ function cookonline_sanitize_meal_data($input) {
 
 function cookonline_meal_data_admin_defaults() {
     return array(
-        'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'],
+        'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'], 'ingredient_catalog' => cookonline_get_ingredient_catalog(),
         'serving_options' => cookonline_get_serving_options(), 'seasoning_options' => cookonline_get_seasoning_options(), 'leaf_options' => cookonline_get_leaf_options(),
-        'oil_options' => cookonline_get_oil_options(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
+        'oil_options' => cookonline_get_oil_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
         'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
     );
 }
@@ -230,9 +262,9 @@ function cookonline_render_meal_data_admin_page() {
     }
     $settings = array_merge(cookonline_meal_data_admin_defaults(), get_option('cookonline_meal_data', array()));
     $json_fields = array(
-        'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides',
+        'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides', 'ingredient_catalog' => 'Ingredient photo catalog',
         'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants',
-        'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
+        'delivery_cities' => 'Delivery cities and availability', 'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
     );
     ?>
     <div class="wrap">
@@ -399,8 +431,8 @@ function cookonline_get_meal_builder_config() {
     return array(
         'mealTypes' => cookonline_get_meal_types(), 'subtypes' => cookonline_get_meal_subtypes(), 'recipes' => $recipes,
         'seasoningOptions' => cookonline_get_seasoning_options(), 'leafOptions' => cookonline_get_leaf_options(),
-        'oilOptions' => cookonline_get_oil_options(), 'servingOptions' => cookonline_get_serving_options(),
-        'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
+        'oilOptions' => cookonline_get_oil_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
+        'deliveryCities' => cookonline_get_delivery_cities(), 'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
         'deliveryPricing' => cookonline_get_delivery_rates(),
     );
 }

@@ -2024,3 +2024,114 @@ textarea {
     font-size: 2rem;
   }
 }
+
+/* Flexible ingredient photo catalog for Cook Your Meal. */
+.cook-custom-ingredient-section,
+.cook-custom-ingredient-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.cook-custom-ingredient-grid {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+}
+
+.cook-custom-ingredient-card {
+  display: grid;
+  grid-template-rows: 104px 1fr auto;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-sm);
+  background: #fff;
+}
+
+.cook-custom-ingredient-card img,
+.cook-ingredient-thumbnail {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--cook-orange-soft);
+}
+
+.cook-custom-ingredient-card img {
+  height: 104px;
+}
+
+.cook-custom-ingredient-card div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cook-custom-ingredient-card span,
+.cook-custom-ingredient-card b,
+.cook-ingredient-meta small {
+  color: var(--cook-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.cook-custom-ingredient-card button {
+  min-height: 42px;
+  border: 1px solid var(--cook-orange-border);
+  border-radius: 10px;
+  background: var(--cook-orange-soft);
+  color: var(--cook-orange-ink);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.cook-custom-ingredient-card button:hover,
+.cook-custom-ingredient-card button:focus-visible {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange);
+  color: #fff;
+}
+
+.cook-ingredient-thumbnail {
+  grid-column: 1 / -1;
+  height: 116px;
+}
+
+@media (min-width: 700px) {
+  .cook-ingredient-card {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+  }
+
+  .cook-ingredient-thumbnail {
+    grid-column: auto;
+    height: 92px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cook-custom-ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cook-custom-ingredient-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.cook-custom-ingredient-add input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-md);
+}
+
+@media (max-width: 620px) {
+  .cook-custom-ingredient-add {
+    grid-template-columns: 1fr;
+  }
+
+  .cook-custom-ingredient-add .button {
+    width: 100%;
+  }
+}

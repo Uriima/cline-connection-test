@@ -424,6 +424,9 @@ function initCookMealBuilder() {
   const servingCount = builder.querySelector("[data-serving-count]");
   const ingredientSection = builder.querySelector("[data-ingredient-section]");
   const ingredientList = builder.querySelector("[data-ingredient-list]");
+  const customIngredientGrid = builder.querySelector("[data-custom-ingredient-grid]");
+  const customIngredientName = builder.querySelector("[data-custom-ingredient-name]");
+  const deliveryCity = builder.querySelector("[data-delivery-city]");
   const deliveryArea = builder.querySelector("[data-delivery-area]");
   const deliveryAreaSearch = builder.querySelector("[data-delivery-area-search]");
   const deliveryAreaSuggestions = builder.querySelector("[data-delivery-area-suggestions]");
@@ -442,6 +445,8 @@ function initCookMealBuilder() {
   const selectedSubtypeLabel = () => mealSubtype.options?.[mealSubtype.selectedIndex]?.textContent || "";
   const selectedMealTypeLabel = () => mealType.options?.[mealType.selectedIndex]?.textContent || "";
   const selectedAreaLabel = () => config.deliveryAreas?.[deliveryArea.value] || "";
+  const catalogItem = (key) => config.ingredientCatalog?.[key] || {};
+  const withCatalog = (item) => { const catalog = catalogItem(item.key); return { ...item, ...catalog, key: item.key, name: item.name || catalog.name, description: catalog.description || item.description || "", photo_url: catalog.photo_url || item.photo_url || "" }; };
   const calculateSubtotal = () => ingredients.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0);
   const closeBuilderMenus = () => {
     soupSuggestions.hidden = true;
@@ -464,15 +469,21 @@ function initCookMealBuilder() {
       const options = variantOptions(item.variant);
       const selectedName = item.selectedVariant || item.name;
       const variants = options.length ? `<label class="cook-ingredient-variant"><span>${escapeMealBuilderHtml(item.group)} type</span><select data-ingredient-variant data-index="${index}">${options.map((option) => `<option value="${escapeMealBuilderHtml(option)}"${option === selectedName ? " selected" : ""}>${escapeMealBuilderHtml(option)}</option>`).join("")}</select></label>` : "";
-      return `<article class="cook-ingredient-card" data-ingredient-row data-index="${index}"><div class="cook-ingredient-meta"><div><strong data-ingredient-name>${escapeMealBuilderHtml(selectedName)}</strong>${item.optional ? '<span class="cook-optional-badge">Optional</span>' : ""}</div><span>${escapeMealBuilderHtml(item.group)} · ${escapeMealBuilderHtml(item.unit)}</span>${variants}</div><div class="cook-ingredient-line-price"><span>${formatMoney(item.price)} each</span><strong>${formatMoney(Number(item.quantity) * Number(item.price))}</strong></div><div class="cook-ingredient-controls cook-meal-stepper"><button type="button" data-ingredient-minus data-index="${index}" aria-label="Decrease ${escapeMealBuilderHtml(selectedName)} quantity">&minus;</button><input type="number" min="0.25" step="0.25" value="${escapeMealBuilderHtml(item.quantity)}" data-ingredient-quantity data-index="${index}" aria-label="${escapeMealBuilderHtml(selectedName)} quantity"><button type="button" data-ingredient-plus data-index="${index}" aria-label="Increase ${escapeMealBuilderHtml(selectedName)} quantity">+</button><button class="cook-ingredient-remove" type="button" data-ingredient-remove data-index="${index}">Remove</button></div></article>`;
+      const thumbnail = item.photo_url ? `<img class="cook-ingredient-thumbnail" src="${escapeMealBuilderHtml(item.photo_url)}" alt="" loading="lazy">` : "";
+      return `<article class="cook-ingredient-card" data-ingredient-row data-index="${index}">${thumbnail}<div class="cook-ingredient-meta"><div><strong data-ingredient-name>${escapeMealBuilderHtml(selectedName)}</strong>${item.optional ? '<span class="cook-optional-badge">Optional</span>' : ""}</div><span>${escapeMealBuilderHtml(item.group)} · ${escapeMealBuilderHtml(item.unit)}</span>${item.description ? `<small>${escapeMealBuilderHtml(item.description)}</small>` : ""}${variants}</div><div class="cook-ingredient-line-price"><span>${formatMoney(item.price)} each</span><strong>${formatMoney(Number(item.quantity) * Number(item.price))}</strong></div><div class="cook-ingredient-controls cook-meal-stepper"><button type="button" data-ingredient-minus data-index="${index}" aria-label="Decrease ${escapeMealBuilderHtml(selectedName)} quantity">&minus;</button><input type="number" min="0.25" step="0.25" value="${escapeMealBuilderHtml(item.quantity)}" data-ingredient-quantity data-index="${index}" aria-label="${escapeMealBuilderHtml(selectedName)} quantity"><button type="button" data-ingredient-plus data-index="${index}" aria-label="Increase ${escapeMealBuilderHtml(selectedName)} quantity">+</button><button class="cook-ingredient-remove" type="button" data-ingredient-remove data-index="${index}">Remove</button></div></article>`;
     }).join("");
     renderSummary();
+  };
+
+  const renderCustomIngredients = () => {
+    customIngredientGrid.innerHTML = Object.entries(config.ingredientCatalog || {}).map(([key, item]) => `<article class="cook-custom-ingredient-card">${item.photo_url ? `<img src="${escapeMealBuilderHtml(item.photo_url)}" alt="${escapeMealBuilderHtml(item.name)}" loading="lazy">` : ""}<div><strong>${escapeMealBuilderHtml(item.name)}</strong><span>${escapeMealBuilderHtml(item.description || item.group || "Ingredient")}</span><b>${formatMoney(item.price)} / ${escapeMealBuilderHtml(item.unit || "portion")}</b></div><button type="button" data-add-custom-ingredient="${escapeMealBuilderHtml(key)}">Add</button></article>`).join("");
   };
 
   const populateIngredients = () => {
     const templates = config.recipes?.[mealType.value]?.[mealSubtype.value] || [];
     const servings = Number(servingCount.value || 1);
-    ingredients = templates.map((template) => ({ ...template, quantity: Number(template.quantity || 1) * servings, selectedVariant: variantOptions(template.variant)[0] || template.name }));
+    const customIngredients = ingredients.filter((item) => item.custom);
+    ingredients = templates.map((template) => withCatalog({ ...template, quantity: Number(template.quantity || 1) * servings, selectedVariant: variantOptions(template.variant)[0] || template.name })).concat(customIngredients);
     renderIngredients();
     setStep(ingredients.length ? 4 : 3);
   };
@@ -534,6 +545,24 @@ function initCookMealBuilder() {
     deliveryArea.value = button.dataset.areaValue; deliveryAreaSearch.value = config.deliveryAreas[deliveryArea.value]; closeBuilderMenus(); hideMessages(); updateLandmarks();
   });
 
+  customIngredientGrid.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-add-custom-ingredient]"); if (!button) return;
+    const key = button.dataset.addCustomIngredient; const item = catalogItem(key); if (!item.name) return;
+    const existing = ingredients.find((ingredient) => ingredient.key === key);
+    if (existing) existing.quantity = Number(existing.quantity || 0) + 1;
+    else ingredients.push(withCatalog({ ...item, key, quantity: 1, selectedVariant: variantOptions(item.variant)[0] || item.name, custom: true }));
+    hideMessages(); renderIngredients();
+  });
+
+  builder.querySelector("[data-add-custom-name]")?.addEventListener("click", () => {
+    const name = customIngredientName.value.trim(); if (!name) return;
+    const key = `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || Date.now()}`;
+    const existing = ingredients.find((ingredient) => ingredient.key === key);
+    if (existing) existing.quantity = Number(existing.quantity || 0) + 1;
+    else ingredients.push({ key, name, group: "Custom ingredient", unit: "portion", price: 0, quantity: 1, description: "Added by you", photo_url: "", selectedVariant: name, custom: true });
+    customIngredientName.value = ""; hideMessages(); renderIngredients();
+  });
+
   ingredientList.addEventListener("click", (event) => {
     const button = event.target.closest?.("button[data-index]"); if (!button) return;
     const index = Number(button.dataset.index); if (!ingredients[index]) return;
@@ -554,11 +583,12 @@ function initCookMealBuilder() {
     if (!mealType.value) message = "Please select a meal type.";
     else if (!mealSubtype.value) message = "Please select a meal subtype.";
     else if (!servingCount.value) message = "Please select the number of servings.";
+    else if (deliveryCity.value !== "port-harcourt") message = "Port Harcourt is currently the available delivery city.";
     else if (!deliveryArea.value) message = "Please select a Port Harcourt delivery area to estimate delivery cost.";
     else if (!ingredients.length) message = "Please keep at least one ingredient in your basket.";
     if (message) { validation.textContent = message; validation.hidden = false; success.hidden = true; return; }
     const prefix = `cook-your-meal-${mealType.value}-${mealSubtype.value}-`;
-    const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: Number(item.quantity || 1), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
+    const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: Number(item.quantity || 1), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_city: deliveryCity.value, delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, description: item.description || "", photo_url: item.photo_url || "", selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
     writeCart(readCart().filter((item) => !String(item.key).startsWith(prefix)).concat(selectedItems));
     validation.hidden = true; success.hidden = false; setStep(6);
   });
@@ -566,6 +596,7 @@ function initCookMealBuilder() {
   builder.querySelector("[data-continue-editing]")?.addEventListener("click", () => { success.hidden = true; });
   document.addEventListener("click", (event) => { if (!event.target.closest?.(".cook-meal-combobox")) closeBuilderMenus(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeBuilderMenus(); });
+  renderCustomIngredients();
   renderSummary();
 }
 function initHeaderInteractions() {

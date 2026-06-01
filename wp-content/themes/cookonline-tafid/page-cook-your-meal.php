@@ -2,6 +2,7 @@
 get_header();
 $meal_types = cookonline_get_meal_types();
 $servings = cookonline_get_serving_options();
+$delivery_cities = cookonline_get_delivery_cities();
 ?>
 <main class="site-main" id="siteMain" data-cook-page="cook-your-meal">
     <section class="page-section cook-meal-page-section">
@@ -10,12 +11,6 @@ $servings = cookonline_get_serving_options();
                 <h1><?php esc_html_e('Cook your meal', 'cookonline-tafid'); ?></h1>
                 <p><?php esc_html_e('Choose a meal, set servings, adjust ingredients, and send everything to your cart.', 'cookonline-tafid'); ?></p>
             </div>
-
-            <ol class="cook-meal-steps" aria-label="<?php esc_attr_e('Cook your meal progress', 'cookonline-tafid'); ?>">
-                <?php foreach (array('Meal', 'Type', 'Servings', 'Ingredients', 'Delivery', 'Cart') as $index => $step) : ?>
-                    <li class="cook-meal-step<?php echo 0 === $index ? ' is-active' : ''; ?>" data-builder-step="<?php echo esc_attr($index + 1); ?>"><?php echo esc_html($step); ?></li>
-                <?php endforeach; ?>
-            </ol>
 
             <div class="cook-meal-builder-grid">
                 <div class="cook-meal-builder-main">
@@ -68,6 +63,22 @@ $servings = cookonline_get_serving_options();
                         <div class="cook-ingredient-list" data-ingredient-list></div>
                     </section>
 
+                    <section class="cook-meal-builder-card cook-custom-ingredient-section">
+                        <div>
+                            <p class="eyebrow"><?php esc_html_e('CUSTOMISE', 'cookonline-tafid'); ?></p>
+                            <h2><?php esc_html_e('Add your own ingredients', 'cookonline-tafid'); ?></h2>
+                            <p class="cook-flow-note"><?php esc_html_e('Suggested ingredients are flexible. Add what you enjoy and remove anything you do not want.', 'cookonline-tafid'); ?></p>
+                        </div>
+                        <div class="cook-custom-ingredient-add">
+                            <label class="cook-meal-builder-field">
+                                <span><?php esc_html_e('Add another ingredient', 'cookonline-tafid'); ?> <em><?php esc_html_e('Optional', 'cookonline-tafid'); ?></em></span>
+                                <input type="text" placeholder="<?php esc_attr_e('Type an ingredient name', 'cookonline-tafid'); ?>" data-custom-ingredient-name>
+                            </label>
+                            <button class="button button-secondary" type="button" data-add-custom-name><?php esc_html_e('Add ingredient', 'cookonline-tafid'); ?></button>
+                        </div>
+                        <div class="cook-custom-ingredient-grid" data-custom-ingredient-grid></div>
+                    </section>
+
                     <section class="cook-meal-builder-card cook-delivery-estimate">
                         <div>
                             <p class="eyebrow"><?php esc_html_e('DELIVERY', 'cookonline-tafid'); ?></p>
@@ -75,6 +86,16 @@ $servings = cookonline_get_serving_options();
                             <p class="cook-flow-note"><?php esc_html_e('Delivery estimate will be calculated from your selected area and landmark.', 'cookonline-tafid'); ?></p>
                         </div>
                         <div class="cook-meal-builder-fields">
+                            <label class="cook-meal-builder-field cook-delivery-city">
+                                <span><?php esc_html_e('Delivery city', 'cookonline-tafid'); ?> <b><?php esc_html_e('Required', 'cookonline-tafid'); ?></b></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-delivery-city required>
+                                        <?php foreach ($delivery_cities as $slug => $city) : ?>
+                                            <option value="<?php echo esc_attr($slug); ?>" <?php selected('port-harcourt', $slug); ?> <?php disabled(empty($city['available'])); ?>><?php echo esc_html($city['label'] . (!empty($city['status']) ? ' — ' . $city['status'] : '')); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
+                            </label>
                             <label class="cook-meal-builder-field cook-delivery-area">
                                 <span><?php esc_html_e('Delivery area', 'cookonline-tafid'); ?> <b><?php esc_html_e('Required', 'cookonline-tafid'); ?></b></span>
                                 <div class="cook-meal-combobox">
