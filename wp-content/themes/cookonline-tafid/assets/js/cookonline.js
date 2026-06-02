@@ -456,7 +456,8 @@ function initCookMealBuilder() {
   const selectedAreaLabel = () => config.deliveryAreas?.[deliveryArea.value] || "";
   const catalogItem = (key) => config.ingredientCatalog?.[key] || {};
   const withCatalog = (item) => { const catalog = catalogItem(item.key); return { ...item, ...catalog, key: item.key, name: item.name || catalog.name, description: catalog.description || item.description || "", photo_url: catalog.photo_url || item.photo_url || "" }; };
-  const calculateSubtotal = () => ingredients.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0);
+  const normalizeIngredientQuantity = (value) => Math.max(1, Math.round(Number(value || 1)));
+  const calculateSubtotal = () => ingredients.reduce((sum, item) => sum + normalizeIngredientQuantity(item.quantity) * Number(item.price || 0), 0);
   const closeBuilderMenus = () => {
     soupSuggestions.hidden = true;
     soupSearch.setAttribute("aria-expanded", "false");
@@ -480,7 +481,7 @@ function initCookMealBuilder() {
       const selectedName = item.selectedVariant || item.name;
       const variants = options.length ? `<label class="cook-ingredient-variant"><span>${escapeMealBuilderHtml(item.group)} type</span><select data-ingredient-variant data-index="${index}">${options.map((option) => `<option value="${escapeMealBuilderHtml(option)}"${option === selectedName ? " selected" : ""}>${escapeMealBuilderHtml(option)}</option>`).join("")}</select></label>` : "";
       const thumbnail = item.photo_url ? `<img class="cook-ingredient-thumbnail" src="${escapeMealBuilderHtml(item.photo_url)}" alt="" loading="lazy">` : "";
-      return `<article class="cook-ingredient-card" data-ingredient-row data-index="${index}">${thumbnail}<div class="cook-ingredient-meta"><div><strong data-ingredient-name>${escapeMealBuilderHtml(selectedName)}</strong>${item.optional ? '<span class="cook-optional-badge">Optional</span>' : ""}</div><span>${escapeMealBuilderHtml(item.group)} · ${escapeMealBuilderHtml(item.unit)}</span>${item.description ? `<small>${escapeMealBuilderHtml(item.description)}</small>` : ""}${variants}</div><div class="cook-ingredient-line-price"><span>${formatMoney(item.price)} each</span><strong>${formatMoney(Number(item.quantity) * Number(item.price))}</strong></div><div class="cook-ingredient-controls cook-meal-stepper"><button type="button" data-ingredient-minus data-index="${index}" aria-label="Decrease ${escapeMealBuilderHtml(selectedName)} quantity">&minus;</button><input type="number" min="0.25" step="0.25" value="${escapeMealBuilderHtml(item.quantity)}" data-ingredient-quantity data-index="${index}" aria-label="${escapeMealBuilderHtml(selectedName)} quantity"><button type="button" data-ingredient-plus data-index="${index}" aria-label="Increase ${escapeMealBuilderHtml(selectedName)} quantity">+</button><button class="cook-ingredient-remove" type="button" data-ingredient-remove data-index="${index}">Remove</button></div></article>`;
+      return `<article class="cook-ingredient-card" data-ingredient-row data-index="${index}">${thumbnail}<div class="cook-ingredient-meta"><div><strong data-ingredient-name>${escapeMealBuilderHtml(selectedName)}</strong>${item.optional ? '<span class="cook-optional-badge">Optional</span>' : ""}</div><span>${escapeMealBuilderHtml(item.group)} · ${escapeMealBuilderHtml(item.unit)}</span>${item.description ? `<small>${escapeMealBuilderHtml(item.description)}</small>` : ""}${variants}</div><div class="cook-ingredient-line-price"><span>${formatMoney(item.price)} each</span><strong>${formatMoney(normalizeIngredientQuantity(item.quantity) * Number(item.price))}</strong></div><div class="cook-ingredient-controls cook-meal-stepper"><button type="button" data-ingredient-minus data-index="${index}" aria-label="Decrease ${escapeMealBuilderHtml(selectedName)} quantity">&minus;</button><input type="number" min="1" step="1" value="${escapeMealBuilderHtml(normalizeIngredientQuantity(item.quantity))}" data-ingredient-quantity data-index="${index}" aria-label="${escapeMealBuilderHtml(selectedName)} quantity"><button type="button" data-ingredient-plus data-index="${index}" aria-label="Increase ${escapeMealBuilderHtml(selectedName)} quantity">+</button><button class="cook-ingredient-remove" type="button" data-ingredient-remove data-index="${index}">Remove</button></div></article>`;
     }).join("");
     renderSummary();
   };
@@ -493,7 +494,7 @@ function initCookMealBuilder() {
     const templates = config.recipes?.[mealType.value]?.[mealSubtype.value] || [];
     const servings = Number(servingCount.value || 1);
     const customIngredients = ingredients.filter((item) => item.custom);
-    ingredients = templates.map((template) => withCatalog({ ...template, quantity: Number(template.quantity || 1) * servings, selectedVariant: variantOptions(template.variant)[0] || template.name })).concat(customIngredients);
+    ingredients = templates.map((template) => withCatalog({ ...template, quantity: normalizeIngredientQuantity(Number(template.quantity || 1) * servings), selectedVariant: variantOptions(template.variant)[0] || template.name })).concat(customIngredients);
     renderIngredients();
     setStep(ingredients.length ? 4 : 3);
   };
@@ -568,7 +569,7 @@ function initCookMealBuilder() {
     const button = event.target.closest?.("[data-add-custom-ingredient]"); if (!button) return;
     const key = button.dataset.addCustomIngredient; const item = catalogItem(key); if (!item.name) return;
     const existing = ingredients.find((ingredient) => ingredient.key === key);
-    if (existing) existing.quantity = Number(existing.quantity || 0) + 1;
+    if (existing) existing.quantity = normalizeIngredientQuantity(existing.quantity) + 1;
     else ingredients.push(withCatalog({ ...item, key, quantity: 1, selectedVariant: variantOptions(item.variant)[0] || item.name, custom: true }));
     hideMessages(); renderIngredients();
   });
@@ -577,7 +578,7 @@ function initCookMealBuilder() {
     const name = customIngredientName.value.trim(); if (!name) return;
     const key = `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || Date.now()}`;
     const existing = ingredients.find((ingredient) => ingredient.key === key);
-    if (existing) existing.quantity = Number(existing.quantity || 0) + 1;
+    if (existing) existing.quantity = normalizeIngredientQuantity(existing.quantity) + 1;
     else ingredients.push({ key, name, group: "Custom ingredient", unit: "portion", price: 0, quantity: 1, description: "Added by you", photo_url: "", selectedVariant: name, custom: true });
     customIngredientName.value = ""; hideMessages(); renderIngredients();
   });
@@ -586,13 +587,13 @@ function initCookMealBuilder() {
     const button = event.target.closest?.("button[data-index]"); if (!button) return;
     const index = Number(button.dataset.index); if (!ingredients[index]) return;
     if (button.matches("[data-ingredient-remove]")) ingredients.splice(index, 1);
-    if (button.matches("[data-ingredient-minus]")) ingredients[index].quantity = Math.max(0.25, Number(ingredients[index].quantity) - 0.25);
-    if (button.matches("[data-ingredient-plus]")) ingredients[index].quantity = Number(ingredients[index].quantity) + 0.25;
+    if (button.matches("[data-ingredient-minus]")) ingredients[index].quantity = Math.max(1, normalizeIngredientQuantity(ingredients[index].quantity) - 1);
+    if (button.matches("[data-ingredient-plus]")) ingredients[index].quantity = normalizeIngredientQuantity(ingredients[index].quantity) + 1;
     hideMessages(); renderIngredients();
   });
   ingredientList.addEventListener("change", (event) => {
     const index = Number(event.target.dataset.index); if (!ingredients[index]) return;
-    if (event.target.matches("[data-ingredient-quantity]")) ingredients[index].quantity = Math.max(0.25, Number(event.target.value || 0.25));
+    if (event.target.matches("[data-ingredient-quantity]")) ingredients[index].quantity = normalizeIngredientQuantity(event.target.value);
     if (event.target.matches("[data-ingredient-variant]")) ingredients[index].selectedVariant = event.target.value;
     hideMessages(); renderIngredients();
   });
@@ -612,7 +613,7 @@ function initCookMealBuilder() {
     else if (!confirmation.checked) message = "Please confirm your reviewed ingredient basket before submitting.";
     if (message) { validation.textContent = message; validation.hidden = false; success.hidden = true; return; }
     const prefix = `cook-your-meal-${mealType.value}-${mealSubtype.value}-`;
-    const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: Number(item.quantity || 1), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_city: deliveryCity.value, delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, description: item.description || "", photo_url: item.photo_url || "", selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
+    const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: normalizeIngredientQuantity(item.quantity), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_city: deliveryCity.value, delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, description: item.description || "", photo_url: item.photo_url || "", selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
     writeCart(readCart().filter((item) => !String(item.key).startsWith(prefix)).concat(selectedItems));
     updateHeaderCart();
     syncProductControls();
