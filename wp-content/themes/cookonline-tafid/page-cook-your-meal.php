@@ -41,16 +41,17 @@ $delivery_cities = cookonline_get_delivery_cities();
                                 </div>
                             </div>
 
-                            <fieldset class="cook-meal-builder-field cook-meal-servings">
-                                <legend><?php esc_html_e('Number of servings', 'cookonline-tafid'); ?></legend>
-                                <input type="hidden" value="1" data-serving-count>
-                                <div class="cook-meal-serving-options">
-                                    <?php foreach ($servings as $serving) : ?>
-                                        <button class="cook-meal-serving-chip<?php echo 1 === (int) $serving ? ' is-active' : ''; ?>" type="button" aria-pressed="<?php echo 1 === (int) $serving ? 'true' : 'false'; ?>" data-serving-option="<?php echo esc_attr($serving); ?>"><?php echo esc_html($serving); ?></button>
-                                    <?php endforeach; ?>
-                                </div>
+                            <label class="cook-meal-builder-field cook-meal-servings">
+                                <span><?php esc_html_e('Number of servings', 'cookonline-tafid'); ?></span>
+                                <span class="cook-select-wrap">
+                                    <select class="cook-select cook-meal-builder-select" data-serving-count required>
+                                        <?php foreach ($servings as $serving) : ?>
+                                            <option value="<?php echo esc_attr($serving); ?>"><?php echo esc_html(sprintf(_n('%d serving', '%d servings', $serving, 'cookonline-tafid'), $serving)); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </span>
                                 <small><?php esc_html_e('1 serving means food portion for 1 adult.', 'cookonline-tafid'); ?></small>
-                            </fieldset>
+                            </label>
                         </div>
                     </section>
 
@@ -91,11 +92,15 @@ $delivery_cities = cookonline_get_delivery_cities();
                                 <span class="cook-select-wrap">
                                     <select class="cook-select cook-meal-builder-select" data-delivery-city required>
                                         <?php foreach ($delivery_cities as $slug => $city) : ?>
-                                            <option value="<?php echo esc_attr($slug); ?>" <?php selected('port-harcourt', $slug); ?> <?php disabled(empty($city['available'])); ?>><?php echo esc_html($city['label'] . (!empty($city['status']) ? ' — ' . $city['status'] : '')); ?></option>
+                                            <option value="<?php echo esc_attr($slug); ?>" <?php selected('port-harcourt', $slug); ?> ><?php echo esc_html($city['label'] . (!empty($city['status']) ? ' — ' . $city['status'] : '')); ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </span>
                             </label>
+                            <div class="cook-coming-soon-banner" data-delivery-city-banner hidden>
+                                <strong data-delivery-city-banner-title></strong>
+                                <span><?php esc_html_e('CookOnline delivery is coming soon to this city. Please choose Port Harcourt to continue with this order.', 'cookonline-tafid'); ?></span>
+                            </div>
                             <label class="cook-meal-builder-field cook-delivery-area">
                                 <span><?php esc_html_e('Delivery area', 'cookonline-tafid'); ?> <b><?php esc_html_e('Required', 'cookonline-tafid'); ?></b></span>
                                 <div class="cook-meal-combobox">

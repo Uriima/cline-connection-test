@@ -2135,3 +2135,156 @@ textarea {
     width: 100%;
   }
 }
+
+/* Premium grocery dropdown and authentication polish. */
+.cook-meal-builder-select {
+  min-height: 56px;
+  padding-right: 3rem;
+  border-color: var(--cook-orange-border);
+  background-color: #fff;
+  color: var(--cook-text);
+  font-weight: 700;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cook-meal-builder-select:hover {
+  border-color: var(--cook-orange);
+  background-color: #fffdfb;
+}
+
+.cook-meal-builder-select:focus {
+  border-color: var(--cook-orange);
+  box-shadow: 0 0 0 4px var(--cook-orange-soft);
+}
+
+.cook-coming-soon-banner {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--cook-orange-border);
+  border-radius: var(--cook-radius-md);
+  background: var(--cook-orange-soft);
+  color: var(--cook-orange-ink);
+}
+
+.cook-coming-soon-banner[hidden] {
+  display: none !important;
+}
+
+.cook-coming-soon-banner span {
+  color: var(--cook-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.auth-card {
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-lg);
+  box-shadow: var(--cook-shadow-soft);
+}
+
+.auth-brand__copy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.auth-brand__copy span,
+.auth-social-block > p,
+.auth-switch {
+  color: var(--cook-muted);
+}
+
+.auth-social-block,
+.signup-method-stage,
+.signin-method-stage {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.auth-social-block > p,
+.auth-switch {
+  margin: 0;
+}
+
+.provider-button {
+  display: flex;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-md);
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: #fff;
+  color: var(--cook-text);
+  font-weight: 800;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.provider-button:hover,
+.provider-button:focus-visible {
+  border-color: var(--cook-orange-border);
+  background: var(--cook-orange-soft);
+  transform: translateY(-1px);
+}
+
+.provider-button:focus-visible {
+  outline: 3px solid var(--cook-orange-border);
+  outline-offset: 2px;
+}
+
+.provider-button--primary {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange);
+  color: #fff;
+}
+
+.provider-button--primary:hover,
+.provider-button--primary:focus-visible {
+  background: var(--cook-orange-dark);
+  color: #fff;
+}
+
+.provider-mark {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--cook-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cook-orange-ink);
+  font-weight: 900;
+  place-items: center;
+}
+
+.provider-button--facebook .provider-mark {
+  color: #1877f2;
+}
+
+.provider-button--apple .provider-mark {
+  color: #111827;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--cook-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  background: var(--cook-border);
+  content: '';
+  flex: 1;
+}
+
+.auth-switch a {
+  color: var(--cook-orange-ink);
+  font-weight: 800;
+}

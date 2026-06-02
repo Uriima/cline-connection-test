@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.17');
+define('COOKONLINE_TAFID_VERSION', '1.0.18');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -163,10 +163,10 @@ function cookonline_get_ingredient_catalog() {
         'leaf' => array('name' => 'Leaf', 'group' => 'Leaf', 'unit' => 'bunch', 'price' => 500, 'description' => 'Choose a Nigerian leaf variety for your meal.', 'photo_url' => 'https://images.pexels.com/photos/2255925/pexels-photo-2255925.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'oil' => array('name' => 'Oil', 'group' => 'Oil', 'unit' => 'bottle', 'price' => 1800, 'description' => 'Choose palm oil or groundnut oil.', 'photo_url' => 'https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'crayfish' => array('name' => 'Crayfish', 'group' => 'Protein', 'unit' => 'cup', 'price' => 1500, 'description' => 'Dried crayfish for optional depth of flavour.', 'photo_url' => 'https://images.pexels.com/photos/725991/pexels-photo-725991.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
-        'dry-fish' => array('name' => 'Dry fish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3000, 'description' => 'Optional dried fish for Nigerian soups and stews.', 'photo_url' => 'https://images.pexels.com/photos/3296280/pexels-photo-3296280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
-        'stockfish' => array('name' => 'Stockfish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3500, 'description' => 'Optional stockfish for traditional soup flavour.', 'photo_url' => 'https://images.pexels.com/photos/3296280/pexels-photo-3296280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'dry-fish' => array('name' => 'Dry fish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3000, 'description' => 'Optional dried fish for Nigerian soups and stews.', 'photo_url' => 'https://images.pexels.com/photos/11229839/pexels-photo-11229839.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'stockfish' => array('name' => 'Stockfish', 'group' => 'Protein', 'unit' => 'piece', 'price' => 3500, 'description' => 'Optional stockfish for traditional soup flavour.', 'photo_url' => 'https://images.pexels.com/photos/4627301/pexels-photo-4627301.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'seasoning' => array('name' => 'Seasoning', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 900, 'description' => 'Choose your preferred seasoning brand.', 'photo_url' => 'https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
-        'salt' => array('name' => 'Salt', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 500, 'description' => 'Optional salt; remove it if you prefer.', 'photo_url' => 'https://images.pexels.com/photos/531446/pexels-photo-531446.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'salt' => array('name' => 'Salt', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 500, 'description' => 'Optional salt; remove it if you prefer.', 'photo_url' => 'https://images.pexels.com/photos/3850659/pexels-photo-3850659.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'rice' => array('name' => 'Rice', 'group' => 'Grains', 'unit' => 'cup', 'price' => 900, 'description' => 'Rice for jollof, fried rice, and other dishes.', 'photo_url' => 'https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'yam' => array('name' => 'Yam', 'group' => 'Tubers', 'unit' => 'portion', 'price' => 1200, 'description' => 'Fresh yam for porridge and yam meals.', 'photo_url' => 'https://images.pexels.com/photos/89247/pexels-photo-89247.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'protein' => array('name' => 'Protein', 'group' => 'Protein', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional meat or fish protein portion.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
@@ -233,7 +233,7 @@ function cookonline_sanitize_meal_json_value($value) {
 
 function cookonline_sanitize_meal_data($input) {
     $clean = array();
-    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks');
+    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks', 'social_auth_urls');
     foreach ($json_fields as $field) {
         $decoded = json_decode(wp_unslash((string) ($input[$field] ?? '')), true);
         if (is_array($decoded)) {
@@ -252,7 +252,7 @@ function cookonline_meal_data_admin_defaults() {
         'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'], 'ingredient_catalog' => cookonline_get_ingredient_catalog(),
         'serving_options' => cookonline_get_serving_options(), 'seasoning_options' => cookonline_get_seasoning_options(), 'leaf_options' => cookonline_get_leaf_options(),
         'oil_options' => cookonline_get_oil_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
-        'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
+        'social_auth_urls' => cookonline_get_social_auth_urls(), 'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
     );
 }
 
@@ -264,7 +264,7 @@ function cookonline_render_meal_data_admin_page() {
     $json_fields = array(
         'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides', 'ingredient_catalog' => 'Ingredient photo catalog',
         'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants',
-        'delivery_cities' => 'Delivery cities and availability', 'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
+        'delivery_cities' => 'Delivery cities and availability', 'social_auth_urls' => 'Social authentication provider URLs', 'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
     );
     ?>
     <div class="wrap">
@@ -509,6 +509,41 @@ function cookonline_tafid_signup_redirect_url($flow = 'checkout') {
 
     return add_query_arg('section', $flow, cookonline_tafid_page_url('customer-home'));
 }
+
+function cookonline_get_social_auth_urls() {
+    $defaults = array('google' => '', 'facebook' => '', 'apple' => '');
+    return apply_filters('cookonline_social_auth_urls', cookonline_get_meal_data_setting('social_auth_urls', $defaults));
+}
+
+function cookonline_tafid_social_auth_url($provider, $mode = 'signin', $next_flow = 'checkout', $referral_code = '', $redirect_to = '') {
+    return add_query_arg(
+        array_filter(array(
+            'action' => 'cookonline_tafid_social_auth', 'provider' => sanitize_key($provider), 'mode' => sanitize_key($mode),
+            'next' => cookonline_tafid_normalize_flow($next_flow), 'ref' => $referral_code, 'redirect_to' => cookonline_tafid_auth_redirect_target($next_flow, $redirect_to),
+        )),
+        admin_url('admin-post.php')
+    );
+}
+
+function cookonline_tafid_handle_social_auth() {
+    $provider = sanitize_key(wp_unslash($_GET['provider'] ?? ''));
+    $mode = 'signup' === sanitize_key(wp_unslash($_GET['mode'] ?? 'signin')) ? 'signup' : 'signin';
+    $next_flow = cookonline_tafid_normalize_flow(wp_unslash($_GET['next'] ?? 'checkout'));
+    $referral_code = sanitize_text_field(wp_unslash($_GET['ref'] ?? ''));
+    $redirect_to = cookonline_tafid_auth_redirect_target($next_flow, wp_unslash($_GET['redirect_to'] ?? ''));
+    $providers = cookonline_get_social_auth_urls();
+    $provider_url = esc_url_raw($providers[$provider] ?? '');
+    if (!$provider_url) {
+        $fallback = 'signup' === $mode ? cookonline_tafid_signup_url($next_flow, $referral_code, $redirect_to) : cookonline_tafid_sign_in_url($redirect_to, $next_flow, $referral_code);
+        wp_safe_redirect(add_query_arg('social_status', 'setup_required', $fallback));
+        exit;
+    }
+    // Provider bridge/plugin must complete OAuth/OIDC validation server-side before signing a user in.
+    wp_redirect(add_query_arg(array('next' => $next_flow, 'ref' => $referral_code, 'redirect_to' => $redirect_to, 'mode' => $mode), $provider_url));
+    exit;
+}
+add_action('admin_post_nopriv_cookonline_tafid_social_auth', 'cookonline_tafid_handle_social_auth');
+add_action('admin_post_cookonline_tafid_social_auth', 'cookonline_tafid_handle_social_auth');
 
 function cookonline_tafid_auth_redirect_target($next_flow = 'checkout', $redirect_to = '') {
     $validated = $redirect_to ? wp_validate_redirect($redirect_to, '') : '';

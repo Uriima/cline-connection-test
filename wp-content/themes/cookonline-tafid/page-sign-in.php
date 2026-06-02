@@ -12,6 +12,12 @@ $email_method_url = add_query_arg('method', 'email', $sign_in_url);
 $phone_method_url = add_query_arg('method', 'phone', $sign_in_url);
 $signup_url = cookonline_tafid_signup_url($next_flow, $referral_code, $redirect_target);
 $app_icon = cookonline_tafid_app_icon_url();
+$social_providers = array(
+    'google' => array('label' => __('Continue with Google', 'cookonline-tafid'), 'mark' => 'G'),
+    'facebook' => array('label' => __('Continue with Facebook', 'cookonline-tafid'), 'mark' => 'f'),
+    'apple' => array('label' => __('Continue with Apple', 'cookonline-tafid'), 'mark' => '●'),
+);
+$social_status = sanitize_key(wp_unslash($_GET['social_status'] ?? ''));
 ?>
 <main class="site-main" id="siteMain" data-cook-page="sign-in">
     <section class="page-section">
@@ -39,7 +45,23 @@ $app_icon = cookonline_tafid_app_icon_url();
                     <div class="notice-card notice-card--<?php echo esc_attr($notice['type']); ?>"><?php echo esc_html($notice['message']); ?></div>
                 <?php endif; ?>
 
+                <?php if ('setup_required' === $social_status) : ?>
+                    <div class="notice-card notice-card--error"><?php esc_html_e('Social sign in is awaiting provider configuration. Please continue with email or phone for now.', 'cookonline-tafid'); ?></div>
+                <?php endif; ?>
+
                 <div class="signin-method-stage" id="cookonlineSigninMethodScreen">
+                    <div class="auth-social-block">
+                        <p><?php esc_html_e('Fast, secure access', 'cookonline-tafid'); ?></p>
+                        <div class="provider-grid provider-grid--social">
+                            <?php foreach ($social_providers as $provider => $social) : ?>
+                                <a class="provider-button provider-button--social provider-button--<?php echo esc_attr($provider); ?>" href="<?php echo esc_url(cookonline_tafid_social_auth_url($provider, 'signin', $next_flow, $referral_code, $redirect_target)); ?>">
+                                    <span class="provider-mark" aria-hidden="true"><?php echo esc_html($social['mark']); ?></span>
+                                    <span><?php echo esc_html($social['label']); ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <div class="auth-divider"><span><?php esc_html_e('or use your CookOnline details', 'cookonline-tafid'); ?></span></div>
                     <div class="provider-grid">
                         <a class="provider-button provider-button--primary" id="cookonline-email-signin" href="<?php echo esc_url($email_method_url); ?>" data-signin-method="email">
                             <span><?php esc_html_e('Continue with Email', 'cookonline-tafid'); ?></span>

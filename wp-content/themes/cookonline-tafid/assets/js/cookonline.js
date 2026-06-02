@@ -428,6 +428,8 @@ function initCookMealBuilder() {
   const customIngredientName = builder.querySelector("[data-custom-ingredient-name]");
   const deliveryCity = builder.querySelector("[data-delivery-city]");
   const deliveryArea = builder.querySelector("[data-delivery-area]");
+  const deliveryCityBanner = builder.querySelector("[data-delivery-city-banner]");
+  const deliveryCityBannerTitle = builder.querySelector("[data-delivery-city-banner-title]");
   const deliveryAreaSearch = builder.querySelector("[data-delivery-area-search]");
   const deliveryAreaSuggestions = builder.querySelector("[data-delivery-area-suggestions]");
   const deliveryLandmark = builder.querySelector("[data-delivery-landmark]");
@@ -526,11 +528,16 @@ function initCookMealBuilder() {
 
   mealType.addEventListener("change", () => { hideMessages(); updateSubtypes(); });
   mealSubtype.addEventListener("change", () => { hideMessages(); populateIngredients(); });
-  builder.querySelectorAll("[data-serving-option]").forEach((button) => button.addEventListener("click", () => {
-    servingCount.value = button.dataset.servingOption;
-    builder.querySelectorAll("[data-serving-option]").forEach((option) => { const active = option === button; option.classList.toggle("is-active", active); option.setAttribute("aria-pressed", active ? "true" : "false"); });
-    hideMessages(); if (mealSubtype.value) populateIngredients(); setStep(mealSubtype.value ? 4 : 3);
-  }));
+  servingCount.addEventListener("change", () => { hideMessages(); if (mealSubtype.value) populateIngredients(); setStep(mealSubtype.value ? 4 : 3); });
+  deliveryCity.addEventListener("change", () => {
+    const city = config.deliveryCities?.[deliveryCity.value] || {};
+    const available = deliveryCity.value === "port-harcourt" && city.available !== false;
+    deliveryCityBanner.hidden = available;
+    deliveryCityBannerTitle.textContent = available ? "" : `${city.label || "This city"} — ${city.status || "Coming soon"}`;
+    deliveryAreaSearch.disabled = !available;
+    if (!available) { deliveryArea.value = ""; deliveryAreaSearch.value = ""; updateLandmarks(); }
+    hideMessages(); renderSummary();
+  });
 
   soupSearch.addEventListener("focus", renderSoupSuggestions);
   soupSearch.addEventListener("input", renderSoupSuggestions);
