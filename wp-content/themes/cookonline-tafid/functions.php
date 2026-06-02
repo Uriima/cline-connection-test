@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.20');
+define('COOKONLINE_TAFID_VERSION', '1.0.21');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -171,6 +171,7 @@ function cookonline_get_ingredient_catalog() {
         'yam' => array('name' => 'Yam', 'group' => 'Tubers', 'unit' => 'portion', 'price' => 1200, 'description' => 'Fresh yam for porridge and yam meals.', 'photo_url' => 'https://images.pexels.com/photos/89247/pexels-photo-89247.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'meat' => array('name' => 'Meat', 'group' => 'Meat', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional meat selection for your meal.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels', 'variant' => 'meat'),
         'fish' => array('name' => 'Fish', 'group' => 'Fish', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional fish selection for your meal.', 'photo_url' => 'https://images.pexels.com/photos/3296395/pexels-photo-3296395.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels', 'variant' => 'fish'),
+        'noodles-protein' => array('name' => 'Protein', 'group' => 'Protein', 'unit' => 'portion', 'price' => 1200, 'description' => 'Choose a protein for your noodles.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels', 'variant' => 'noodlesProtein'),
         'tatashe' => array('name' => 'Tatashe', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 900, 'description' => 'Sweet red pepper for a full-bodied sauce base.', 'photo_url' => 'https://images.pexels.com/photos/1435895/pexels-photo-1435895.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'tomato-paste' => array('name' => 'Tomato paste', 'group' => 'Pantry', 'unit' => 'tin', 'price' => 700, 'description' => 'Tomato paste for jollof and stew depth.', 'photo_url' => 'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
     );
@@ -236,7 +237,7 @@ function cookonline_sanitize_meal_json_value($value) {
 
 function cookonline_sanitize_meal_data($input) {
     $clean = array();
-    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'meat_options', 'fish_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks', 'social_auth_urls');
+    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'meat_options', 'fish_options', 'noodles_protein_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks', 'social_auth_urls');
     foreach ($json_fields as $field) {
         $decoded = json_decode(wp_unslash((string) ($input[$field] ?? '')), true);
         if (is_array($decoded)) {
@@ -254,7 +255,7 @@ function cookonline_meal_data_admin_defaults() {
     return array(
         'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'], 'ingredient_catalog' => cookonline_get_ingredient_catalog(),
         'serving_options' => cookonline_get_serving_options(), 'seasoning_options' => cookonline_get_seasoning_options(), 'leaf_options' => cookonline_get_leaf_options(),
-        'oil_options' => cookonline_get_oil_options(), 'meat_options' => cookonline_get_meat_options(), 'fish_options' => cookonline_get_fish_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
+        'oil_options' => cookonline_get_oil_options(), 'meat_options' => cookonline_get_meat_options(), 'fish_options' => cookonline_get_fish_options(), 'noodles_protein_options' => cookonline_get_noodles_protein_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
         'social_auth_urls' => cookonline_get_social_auth_urls(), 'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
     );
 }
@@ -266,7 +267,7 @@ function cookonline_render_meal_data_admin_page() {
     $settings = array_merge(cookonline_meal_data_admin_defaults(), get_option('cookonline_meal_data', array()));
     $json_fields = array(
         'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides', 'ingredient_catalog' => 'Ingredient photo catalog',
-        'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants', 'meat_options' => 'Meat variants', 'fish_options' => 'Fish variants',
+        'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants', 'meat_options' => 'Meat variants', 'fish_options' => 'Fish variants', 'noodles_protein_options' => 'Noodles protein variants',
         'delivery_cities' => 'Delivery cities and availability', 'social_auth_urls' => 'Social authentication provider URLs', 'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
     );
     ?>
@@ -320,7 +321,7 @@ function cookonline_get_meal_subtypes($meal_type = '') {
         'yam' => array('boiled-yam' => 'Boiled yam', 'fried-yam' => 'Fried yam', 'yam-porridge' => 'Yam porridge', 'yam-and-egg-sauce' => 'Yam and egg sauce'),
         'plantain' => array('fried-plantain' => 'Fried plantain', 'boiled-plantain' => 'Boiled plantain', 'plantain-porridge' => 'Plantain porridge', 'roasted-plantain' => 'Roasted plantain'),
         'pasta' => array('spaghetti' => 'Spaghetti', 'macaroni' => 'Macaroni', 'pasta-jollof' => 'Pasta jollof', 'stir-fry-pasta' => 'Stir-fry pasta'),
-        'noodles' => array('indomie-style-noodles' => 'Indomie-style noodles', 'noodles-with-egg' => 'Noodles with egg', 'noodles-with-vegetables' => 'Noodles with vegetables', 'noodles-with-sausage' => 'Noodles with sausage'),
+        'noodles' => array('indomie-noodles' => 'Indomie', 'honeywell-noodles' => 'Honeywell noodles', 'indomie-onion-noodles' => 'Indomie Onion Chicken', 'indomie-oriental-noodles' => 'Indomie Oriental', 'mie-mie-noodles' => 'Mie Mie noodles', 'chik-chik-noodles' => 'Chik Chik noodles', 'minimie-noodles' => 'Minimie noodles', 'tummy-tummy-noodles' => 'Tummy Tummy noodles', 'golden-penny-noodles' => 'Golden Penny noodles', 'dangote-noodles' => 'Dangote noodles'),
         'breakfast' => array('tea-and-bread' => 'Tea and bread', 'akara-and-pap' => 'Akara and pap', 'yam-and-egg' => 'Yam and egg', 'moi-moi-and-pap' => 'Moi moi and pap', 'noodles-and-egg' => 'Noodles and egg'),
         'salad' => array('vegetable-salad' => 'Vegetable salad', 'coleslaw' => 'Coleslaw', 'fruit-salad' => 'Fruit salad'),
     );
@@ -349,6 +350,10 @@ function cookonline_get_meat_options() {
 
 function cookonline_get_fish_options() {
     return apply_filters('cookonline_fish_options', cookonline_get_meal_data_setting('fish_options', array('Dry fish', 'Stockfish', 'Tilapia', 'Catfish', 'Croaker')));
+}
+
+function cookonline_get_noodles_protein_options() {
+    return apply_filters('cookonline_noodles_protein_options', cookonline_get_meal_data_setting('noodles_protein_options', array('Egg', 'Chicken', 'Beef', 'Croaker fish', 'Goat meat', 'Turkey')));
 }
 
 function cookonline_get_serving_options() {
@@ -391,7 +396,7 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
         'yam' => array($i('yam', 'Yam', 'Tubers', 1, 'portion', 1200), $salt, $oil),
         'plantain' => array($i('plantain', 'Plantain', 'Fresh produce', 1, 'portion', 1000), $oil, $salt),
         'pasta' => array($i('pasta', 'Pasta', 'Staple', 1, 'pack', 1200), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $seasoning, $salt),
-        'noodles' => array($i('noodles', 'Noodles', 'Staple', 1, 'pack', 800), $i('egg', 'Egg', 'Protein', 1, 'piece', 350, true), $i('vegetables', 'Vegetables', 'Fresh produce', 1, 'portion', 600, true)),
+        'noodles' => array($i('noodles', 'Noodles', 'Noodles brand', 1, 'pack', 800), $i('noodles-protein', 'Protein', 'Protein', 1, 'portion', 1200, true, 'noodlesProtein'), $i('vegetables', 'Vegetables', 'Fresh produce', 1, 'portion', 600, true)),
         'breakfast' => array($i('bread', 'Bread', 'Breakfast', 1, 'loaf', 1200), $i('tea', 'Tea', 'Breakfast', 1, 'pack', 700)),
         'salad' => array($i('vegetables', 'Mixed vegetables', 'Fresh produce', 1, 'portion', 1200), $i('dressing', 'Salad dressing', 'Seasoning', 1, 'bottle', 900, true)),
     );
@@ -424,6 +429,11 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
     if ('edikang-ikong' === $subtype) {
         $templates['soup'][] = $i('waterleaf', 'Waterleaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
         $templates['soup'][] = $i('ugwu-leaf', 'Ugwu leaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
+    }
+    if ('noodles' === $meal_type && $subtype) {
+        $brands = cookonline_get_meal_subtypes('noodles');
+        $brand_label = $brands[$subtype] ?? 'Noodles';
+        $templates['noodles'][0] = $i('noodles', $brand_label, 'Noodles brand', 1, 'pack', 800);
     }
     if ('jollof-rice' === $subtype) {
         $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $i('tomato-paste', 'Tomato paste', 'Fresh produce', 1, 'tin', 700), $seasoning, $salt, $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250), $i('bay-leaf', 'Bay leaf', 'Seasoning', 1, 'portion', 250, true), $meat, $fish);
@@ -472,7 +482,7 @@ function cookonline_get_meal_builder_config() {
     return array(
         'mealTypes' => cookonline_get_meal_types(), 'subtypes' => cookonline_get_meal_subtypes(), 'recipes' => $recipes,
         'seasoningOptions' => cookonline_get_seasoning_options(), 'leafOptions' => cookonline_get_leaf_options(),
-        'oilOptions' => cookonline_get_oil_options(), 'meatOptions' => cookonline_get_meat_options(), 'fishOptions' => cookonline_get_fish_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
+        'oilOptions' => cookonline_get_oil_options(), 'meatOptions' => cookonline_get_meat_options(), 'fishOptions' => cookonline_get_fish_options(), 'noodlesProteinOptions' => cookonline_get_noodles_protein_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
         'deliveryCities' => cookonline_get_delivery_cities(), 'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
         'deliveryPricing' => cookonline_get_delivery_rates(), 'estimator' => cookonline_get_meal_estimator_config(),
     );

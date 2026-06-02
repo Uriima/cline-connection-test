@@ -435,6 +435,7 @@ function initCookMealBuilder() {
   const deliveryLandmark = builder.querySelector("[data-delivery-landmark]");
   const validation = builder.querySelector("[data-meal-validation]");
   const success = builder.querySelector("[data-meal-cart-success]");
+  const successMessage = builder.querySelector("[data-meal-cart-success-message]");
   const estimateCopy = builder.querySelector("[data-meal-estimate-copy]");
   const confirmation = builder.querySelector("[data-confirm-meal-order]");
   const confirmationStatus = builder.querySelector("[data-order-confirmation-status]");
@@ -447,9 +448,11 @@ function initCookMealBuilder() {
   let ingredients = [];
 
   const setStep = (step) => builder.querySelectorAll("[data-builder-step]").forEach((item) => item.classList.toggle("is-active", Number(item.dataset.builderStep) <= step));
-  const variantOptions = (variant) => variant === "seasoning" ? config.seasoningOptions || [] : variant === "leaf" ? config.leafOptions || [] : variant === "oil" ? config.oilOptions || [] : variant === "meat" ? config.meatOptions || [] : variant === "fish" ? config.fishOptions || [] : [];
+  const variantOptions = (variant) => variant === "seasoning" ? config.seasoningOptions || [] : variant === "leaf" ? config.leafOptions || [] : variant === "oil" ? config.oilOptions || [] : variant === "meat" ? config.meatOptions || [] : variant === "fish" ? config.fishOptions || [] : variant === "noodlesProtein" ? config.noodlesProteinOptions || [] : [];
   const selectedSubtypeLabel = () => mealSubtype.options?.[mealSubtype.selectedIndex]?.textContent || "";
   const selectedMealTypeLabel = () => mealType.options?.[mealType.selectedIndex]?.textContent || "";
+  const subtypeFieldLabel = () => mealType.value === "noodles" ? "Noodles brand option" : `${selectedMealTypeLabel() || "Meal"} type`;
+  const subtypePlaceholder = () => mealType.value === "noodles" ? "Choose noodles brand" : `Select ${escapeMealBuilderHtml((selectedMealTypeLabel() || "meal").toLowerCase())} type`;
   const selectedAreaLabel = () => config.deliveryAreas?.[deliveryArea.value] || "";
   const catalogItem = (key) => config.ingredientCatalog?.[key] || {};
   const withCatalog = (item) => { const catalog = catalogItem(item.key); return { ...item, ...catalog, key: item.key, name: item.name || catalog.name, description: catalog.description || item.description || "", photo_url: catalog.photo_url || item.photo_url || "" }; };
@@ -507,8 +510,9 @@ function initCookMealBuilder() {
 
   const updateSubtypes = () => {
     const options = config.subtypes?.[mealType.value] || {};
-    subtypeLabel.textContent = `${selectedMealTypeLabel() || "Meal"} type`;
-    mealSubtype.innerHTML = `<option value="">Select ${escapeMealBuilderHtml((selectedMealTypeLabel() || "meal").toLowerCase())} type</option>` + Object.entries(options).map(([value, label]) => `<option value="${escapeMealBuilderHtml(value)}">${escapeMealBuilderHtml(label)}</option>`).join("");
+    subtypeLabel.textContent = subtypeFieldLabel();
+    const placeholderAttributes = mealType.value === "noodles" ? " disabled selected hidden" : "";
+    mealSubtype.innerHTML = `<option value=""${placeholderAttributes}>${subtypePlaceholder()}</option>` + Object.entries(options).map(([value, label]) => `<option value="${escapeMealBuilderHtml(value)}">${escapeMealBuilderHtml(label)}</option>`).join("");
     subtypeField.hidden = !mealType.value;
     mealSubtype.disabled = !mealType.value;
     const usesSearch = mealType.value === "soup";
@@ -610,6 +614,9 @@ function initCookMealBuilder() {
     const prefix = `cook-your-meal-${mealType.value}-${mealSubtype.value}-`;
     const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: Number(item.quantity || 1), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_city: deliveryCity.value, delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, description: item.description || "", photo_url: item.photo_url || "", selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
     writeCart(readCart().filter((item) => !String(item.key).startsWith(prefix)).concat(selectedItems));
+    updateHeaderCart();
+    syncProductControls();
+    successMessage.textContent = `${selectedItems.length} ingredient${selectedItems.length === 1 ? "" : "s"} added to cart.`;
     validation.hidden = true; success.hidden = false; setStep(6);
   });
 

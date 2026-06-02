@@ -150,9 +150,9 @@ $delivery_cities = cookonline_get_delivery_cities();
                     <p><?php esc_html_e('Estimated ingredient subtotal', 'cookonline-tafid'); ?></p>
                     <strong class="cook-meal-summary-total" data-meal-subtotal><?php echo esc_html(cookonline_tafid_ngn(0)); ?></strong>
                     <p class="cook-meal-validation notice-card notice-card--error" data-meal-validation hidden></p>
-                    <button class="button button-primary" type="button" data-process-meal-order disabled><?php esc_html_e('Add ingredients to cart', 'cookonline-tafid'); ?></button>
+                    <button class="button button-primary" type="button" data-process-meal-order disabled><?php esc_html_e('Submit confirmed order', 'cookonline-tafid'); ?></button>
                     <div class="cook-meal-success" data-meal-cart-success hidden>
-                        <p><?php esc_html_e('Ingredients added to cart.', 'cookonline-tafid'); ?></p>
+                        <p data-meal-cart-success-message><?php esc_html_e('Ingredients added to cart.', 'cookonline-tafid'); ?></p>
                         <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>"><?php esc_html_e('View cart', 'cookonline-tafid'); ?></a>
                         <a class="button button-primary" href="<?php echo esc_url(cookonline_tafid_page_url('checkout')); ?>"><?php esc_html_e('Proceed to checkout', 'cookonline-tafid'); ?></a>
                         <button class="cook-meal-continue" type="button" data-continue-editing><?php esc_html_e('Continue editing', 'cookonline-tafid'); ?></button>
