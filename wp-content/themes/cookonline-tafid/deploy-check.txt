@@ -1,0 +1,4 @@
+CookOnline FTPS deployment check
+Version: 1.0.2
+Timestamp: 2026-05-31
+If this file is visible on cPanel, FTPS deployment is working.
