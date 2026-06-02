@@ -443,7 +443,7 @@ function initCookMealBuilder() {
   let ingredients = [];
 
   const setStep = (step) => builder.querySelectorAll("[data-builder-step]").forEach((item) => item.classList.toggle("is-active", Number(item.dataset.builderStep) <= step));
-  const variantOptions = (variant) => variant === "seasoning" ? config.seasoningOptions || [] : variant === "leaf" ? config.leafOptions || [] : variant === "oil" ? config.oilOptions || [] : [];
+  const variantOptions = (variant) => variant === "seasoning" ? config.seasoningOptions || [] : variant === "leaf" ? config.leafOptions || [] : variant === "oil" ? config.oilOptions || [] : variant === "meat" ? config.meatOptions || [] : variant === "fish" ? config.fishOptions || [] : [];
   const selectedSubtypeLabel = () => mealSubtype.options?.[mealSubtype.selectedIndex]?.textContent || "";
   const selectedMealTypeLabel = () => mealType.options?.[mealType.selectedIndex]?.textContent || "";
   const selectedAreaLabel = () => config.deliveryAreas?.[deliveryArea.value] || "";

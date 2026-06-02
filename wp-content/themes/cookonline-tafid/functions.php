@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.18');
+define('COOKONLINE_TAFID_VERSION', '1.0.19');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -169,11 +169,14 @@ function cookonline_get_ingredient_catalog() {
         'salt' => array('name' => 'Salt', 'group' => 'Seasoning', 'unit' => 'pack', 'price' => 500, 'description' => 'Optional salt; remove it if you prefer.', 'photo_url' => 'https://images.pexels.com/photos/3850659/pexels-photo-3850659.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'rice' => array('name' => 'Rice', 'group' => 'Grains', 'unit' => 'cup', 'price' => 900, 'description' => 'Rice for jollof, fried rice, and other dishes.', 'photo_url' => 'https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'yam' => array('name' => 'Yam', 'group' => 'Tubers', 'unit' => 'portion', 'price' => 1200, 'description' => 'Fresh yam for porridge and yam meals.', 'photo_url' => 'https://images.pexels.com/photos/89247/pexels-photo-89247.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
-        'protein' => array('name' => 'Protein', 'group' => 'Protein', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional meat or fish protein portion.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
+        'meat' => array('name' => 'Meat', 'group' => 'Meat', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional meat selection for your meal.', 'photo_url' => 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels', 'variant' => 'meat'),
+        'fish' => array('name' => 'Fish', 'group' => 'Fish', 'unit' => 'portion', 'price' => 3000, 'description' => 'Optional fish selection for your meal.', 'photo_url' => 'https://images.pexels.com/photos/3296395/pexels-photo-3296395.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels', 'variant' => 'fish'),
         'tatashe' => array('name' => 'Tatashe', 'group' => 'Fresh produce', 'unit' => 'cup', 'price' => 900, 'description' => 'Sweet red pepper for a full-bodied sauce base.', 'photo_url' => 'https://images.pexels.com/photos/1435895/pexels-photo-1435895.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
         'tomato-paste' => array('name' => 'Tomato paste', 'group' => 'Pantry', 'unit' => 'tin', 'price' => 700, 'description' => 'Tomato paste for jollof and stew depth.', 'photo_url' => 'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=480', 'photo_source' => 'Pexels'),
     );
-    return apply_filters('cookonline_ingredient_catalog', cookonline_get_meal_data_setting('ingredient_catalog', $defaults));
+    $catalog = array_replace($defaults, cookonline_get_meal_data_setting('ingredient_catalog', array()));
+    unset($catalog['protein']);
+    return apply_filters('cookonline_ingredient_catalog', $catalog);
 }
 
 function cookonline_get_delivery_areas() {
@@ -233,7 +236,7 @@ function cookonline_sanitize_meal_json_value($value) {
 
 function cookonline_sanitize_meal_data($input) {
     $clean = array();
-    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks', 'social_auth_urls');
+    $json_fields = array('meal_types', 'meal_subtypes', 'ingredient_templates', 'ingredient_catalog', 'serving_options', 'seasoning_options', 'leaf_options', 'oil_options', 'meat_options', 'fish_options', 'delivery_cities', 'delivery_areas', 'delivery_landmarks', 'social_auth_urls');
     foreach ($json_fields as $field) {
         $decoded = json_decode(wp_unslash((string) ($input[$field] ?? '')), true);
         if (is_array($decoded)) {
@@ -251,7 +254,7 @@ function cookonline_meal_data_admin_defaults() {
     return array(
         'meal_types' => cookonline_get_meal_types(), 'meal_subtypes' => cookonline_get_meal_subtypes(), 'ingredient_templates' => cookonline_get_meal_builder_config()['recipes'], 'ingredient_catalog' => cookonline_get_ingredient_catalog(),
         'serving_options' => cookonline_get_serving_options(), 'seasoning_options' => cookonline_get_seasoning_options(), 'leaf_options' => cookonline_get_leaf_options(),
-        'oil_options' => cookonline_get_oil_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
+        'oil_options' => cookonline_get_oil_options(), 'meat_options' => cookonline_get_meat_options(), 'fish_options' => cookonline_get_fish_options(), 'delivery_cities' => cookonline_get_delivery_cities(), 'delivery_areas' => cookonline_get_delivery_areas(), 'delivery_landmarks' => cookonline_get_delivery_landmark_map(),
         'social_auth_urls' => cookonline_get_social_auth_urls(), 'delivery_rate_km' => cookonline_get_delivery_rates()['costPerKm'], 'delivery_rate_mile' => cookonline_get_delivery_rates()['costPerMile'],
     );
 }
@@ -263,7 +266,7 @@ function cookonline_render_meal_data_admin_page() {
     $settings = array_merge(cookonline_meal_data_admin_defaults(), get_option('cookonline_meal_data', array()));
     $json_fields = array(
         'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides', 'ingredient_catalog' => 'Ingredient photo catalog',
-        'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants',
+        'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants', 'meat_options' => 'Meat variants', 'fish_options' => 'Fish variants',
         'delivery_cities' => 'Delivery cities and availability', 'social_auth_urls' => 'Social authentication provider URLs', 'delivery_areas' => 'Port Harcourt delivery areas', 'delivery_landmarks' => 'Landmarks by delivery area',
     );
     ?>
@@ -340,6 +343,14 @@ function cookonline_get_oil_options() {
     return apply_filters('cookonline_oil_options', cookonline_get_meal_data_setting('oil_options', array('Palm oil', 'Groundnut oil')));
 }
 
+function cookonline_get_meat_options() {
+    return apply_filters('cookonline_meat_options', cookonline_get_meal_data_setting('meat_options', array('Beef', 'Chicken', 'Turkey', 'Snail')));
+}
+
+function cookonline_get_fish_options() {
+    return apply_filters('cookonline_fish_options', cookonline_get_meal_data_setting('fish_options', array('Dry fish', 'Stockfish', 'Tilapia', 'Catfish', 'Croaker')));
+}
+
 function cookonline_get_serving_options() {
     return apply_filters('cookonline_serving_options', cookonline_get_meal_data_setting('serving_options', array(1, 2, 3, 4, 5, 6, 8, 10, 12)));
 }
@@ -353,11 +364,13 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
     $seasoning = $i('seasoning', 'Seasoning', 'Seasoning', 1, 'pack', 900, false, 'seasoning');
     $oil = $i('oil', 'Oil', 'Oil', 1, 'bottle', 1800, false, 'oil');
     $salt = $i('salt', 'Salt', 'Seasoning', 1, 'pack', 500);
+    $meat = $i('meat', 'Meat', 'Meat', 1, 'portion', 3000, true, 'meat');
+    $fish = $i('fish', 'Fish', 'Fish', 1, 'portion', 3000, true, 'fish');
     $base = array(
-        'soup' => array($i('egusi', 'Egusi', 'Soup base', 1, 'cup', 1800), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $oil, $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $i('stockfish', 'Stockfish', 'Protein', 1, 'piece', 3500, true)),
-        'stew' => array($i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'basket', 4000), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true), $i('ginger', 'Ginger', 'Seasoning', 1, 'piece', 300, true), $i('garlic', 'Garlic', 'Seasoning', 1, 'piece', 300, true), $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250, true), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250, true)),
-        'rice' => array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true)),
-        'porridge' => array($i('yam', 'Yam', 'Tubers', 1, 'portion', 1200), $oil, $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $i('dry-fish', 'Dry fish', 'Protein', 1, 'piece', 3000, true)),
+        'soup' => array($i('egusi', 'Egusi', 'Soup base', 1, 'cup', 1800), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $oil, $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $meat, $fish),
+        'stew' => array($i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'basket', 4000), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $meat, $fish, $i('ginger', 'Ginger', 'Seasoning', 1, 'piece', 300, true), $i('garlic', 'Garlic', 'Seasoning', 1, 'piece', 300, true), $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250, true), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250, true)),
+        'rice' => array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $seasoning, $salt, $meat, $fish),
+        'porridge' => array($i('yam', 'Yam', 'Tubers', 1, 'portion', 1200), $oil, $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $i('crayfish', 'Crayfish', 'Protein', 1, 'cup', 1500), $seasoning, $salt, $i('leaf', 'Leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf'), $fish),
     );
     $simple = array(
         'swallow' => array($i('swallow', 'Swallow flour', 'Staple', 1, 'portion', 900)),
@@ -391,7 +404,6 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
     }
     if ('soup' === $meal_type) {
         $templates['soup'][] = $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700);
-        $templates['soup'][] = $i('dry-fish', 'Dry fish', 'Protein', 1, 'piece', 3000, true);
     }
     if ('afang-soup' === $subtype) {
         $templates['soup'][] = $i('waterleaf', 'Waterleaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
@@ -401,10 +413,10 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
         $templates['soup'][] = $i('ugwu-leaf', 'Ugwu leaf', 'Leaf', 1, 'bunch', 600, false, 'leaf');
     }
     if ('jollof-rice' === $subtype) {
-        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $i('tomato-paste', 'Tomato paste', 'Fresh produce', 1, 'tin', 700), $seasoning, $salt, $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250), $i('bay-leaf', 'Bay leaf', 'Seasoning', 1, 'portion', 250, true), $i('protein', 'Protein', 'Protein', 1, 'portion', 3000, true));
+        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('tomatoes', 'Tomatoes', 'Fresh produce', 1, 'cup', 700), $i('pepper', 'Pepper', 'Fresh produce', 1, 'cup', 700), $i('tatashe', 'Tatashe', 'Fresh produce', 1, 'cup', 900), $i('onions', 'Onions', 'Fresh produce', 1, 'cup', 700), $oil, $i('tomato-paste', 'Tomato paste', 'Fresh produce', 1, 'tin', 700), $seasoning, $salt, $i('curry', 'Curry', 'Seasoning', 1, 'sachet', 250), $i('thyme', 'Thyme', 'Seasoning', 1, 'sachet', 250), $i('bay-leaf', 'Bay leaf', 'Seasoning', 1, 'portion', 250, true), $meat, $fish);
     }
     if ('fried-rice' === $subtype) {
-        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('carrot', 'Carrot', 'Fresh produce', 1, 'cup', 500), $i('green-peas', 'Green peas', 'Fresh produce', 1, 'cup', 600), $i('sweet-corn', 'Sweet corn', 'Fresh produce', 1, 'cup', 650), $i('green-pepper', 'Green pepper', 'Fresh produce', 1, 'cup', 500), $oil, $seasoning, $salt, $i('liver', 'Liver', 'Protein', 1, 'portion', 1800, true), $i('chicken', 'Chicken', 'Protein', 1, 'portion', 3000, true));
+        $templates['rice'] = array($i('rice', 'Rice', 'Grains', 1, 'cup', 900), $i('carrot', 'Carrot', 'Fresh produce', 1, 'cup', 500), $i('green-peas', 'Green peas', 'Fresh produce', 1, 'cup', 600), $i('sweet-corn', 'Sweet corn', 'Fresh produce', 1, 'cup', 650), $i('green-pepper', 'Green pepper', 'Fresh produce', 1, 'cup', 500), $oil, $seasoning, $salt, $i('liver', 'Liver', 'Protein', 1, 'portion', 1800, true), $meat, $fish);
     }
     if ('vegetable-soup' === $subtype) {
         $templates['soup'][] = $i('extra-leaf', 'Additional leaf', 'Leaf', 1, 'bunch', 500, true, 'leaf');
@@ -412,6 +424,22 @@ function cookonline_get_meal_ingredient_templates($meal_type = '', $subtype = ''
     $configured = cookonline_get_meal_data_setting('ingredient_templates', array());
     if ($meal_type && $subtype && isset($configured[$meal_type][$subtype]) && is_array($configured[$meal_type][$subtype])) {
         $templates[$meal_type] = $configured[$meal_type][$subtype];
+    }
+    if ($meal_type && isset($templates[$meal_type])) {
+        $has_fish = false;
+        $had_legacy_protein = false;
+        foreach ($templates[$meal_type] as $index => $ingredient) {
+            if ('fish' === ($ingredient['key'] ?? '')) {
+                $has_fish = true;
+            }
+            if ('protein' === ($ingredient['key'] ?? '')) {
+                $templates[$meal_type][$index] = $meat;
+                $had_legacy_protein = true;
+            }
+        }
+        if ($had_legacy_protein && !$has_fish) {
+            $templates[$meal_type][] = $fish;
+        }
     }
     $templates = apply_filters('cookonline_meal_ingredient_templates', $templates, $meal_type, $subtype);
     return $meal_type ? ($templates[$meal_type] ?? array()) : $templates;
@@ -431,7 +459,7 @@ function cookonline_get_meal_builder_config() {
     return array(
         'mealTypes' => cookonline_get_meal_types(), 'subtypes' => cookonline_get_meal_subtypes(), 'recipes' => $recipes,
         'seasoningOptions' => cookonline_get_seasoning_options(), 'leafOptions' => cookonline_get_leaf_options(),
-        'oilOptions' => cookonline_get_oil_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
+        'oilOptions' => cookonline_get_oil_options(), 'meatOptions' => cookonline_get_meat_options(), 'fishOptions' => cookonline_get_fish_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
         'deliveryCities' => cookonline_get_delivery_cities(), 'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
         'deliveryPricing' => cookonline_get_delivery_rates(),
     );
