@@ -2288,3 +2288,74 @@ textarea {
   color: var(--cook-orange-ink);
   font-weight: 800;
 }
+
+/* Cook Your Meal site estimate and explicit confirmation step. */
+.cook-meal-estimate-note,
+.cook-meal-confirmation-check,
+.cook-meal-confirmation-status {
+  border-radius: var(--cook-radius-sm);
+}
+
+.cook-meal-estimate-note {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--cook-orange-border);
+  background: var(--cook-orange-soft);
+}
+
+.cook-meal-estimate-note strong,
+.cook-meal-confirmation-status {
+  color: var(--cook-orange-ink);
+}
+
+.cook-meal-estimate-note span,
+.cook-meal-confirmation-status {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cook-meal-confirmation {
+  display: grid;
+  gap: 1rem;
+  border-color: var(--cook-orange-border);
+}
+
+.cook-meal-confirmation-check {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.95rem;
+  border: 1px solid var(--cook-border);
+  background: #fffdfb;
+  align-items: flex-start;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cook-meal-confirmation-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  accent-color: var(--cook-orange);
+  flex: 0 0 auto;
+}
+
+.cook-meal-confirmation-check:focus-within {
+  border-color: var(--cook-orange);
+  box-shadow: 0 0 0 4px var(--cook-orange-soft);
+}
+
+.cook-meal-confirmation-status {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  background: var(--cook-orange-soft);
+}
+
+.cook-meal-summary .button[disabled] {
+  border-color: var(--cook-border);
+  background: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+  opacity: 1;
+}

@@ -59,7 +59,11 @@ $delivery_cities = cookonline_get_delivery_cities();
                         <div>
                             <p class="eyebrow"><?php esc_html_e('INGREDIENTS', 'cookonline-tafid'); ?></p>
                             <h2><?php esc_html_e('Suggested ingredient basket', 'cookonline-tafid'); ?></h2>
-                            <p class="cook-flow-note"><?php esc_html_e('Adjust any quantity or remove any ingredient before adding to cart.', 'cookonline-tafid'); ?></p>
+                            <p class="cook-flow-note"><?php esc_html_e('CookOnline provides an estimated basket for your selected meal and number of adult servings. Review every suggestion before you submit.', 'cookonline-tafid'); ?></p>
+                        </div>
+                        <div class="cook-meal-estimate-note">
+                            <strong><?php esc_html_e('CookOnline serving estimate', 'cookonline-tafid'); ?></strong>
+                            <span data-meal-estimate-copy><?php esc_html_e('Select a meal type to generate a serving-based ingredient estimate.', 'cookonline-tafid'); ?></span>
                         </div>
                         <div class="cook-ingredient-list" data-ingredient-list></div>
                     </section>
@@ -120,6 +124,19 @@ $delivery_cities = cookonline_get_delivery_cities();
                             <p class="cook-distance-placeholder" data-delivery-distance><?php esc_html_e('Distance pricing will be enabled later with Google Places and address validation.', 'cookonline-tafid'); ?></p>
                         </div>
                     </section>
+
+                    <section class="cook-meal-builder-card cook-meal-confirmation" data-order-confirmation>
+                        <div>
+                            <p class="eyebrow"><?php esc_html_e('CONFIRM ORDER', 'cookonline-tafid'); ?></p>
+                            <h2><?php esc_html_e('Confirm your ingredient basket', 'cookonline-tafid'); ?></h2>
+                            <p class="cook-flow-note"><?php esc_html_e('Review the site suggestions, your custom ingredients, quantities, variants, and delivery area before submitting.', 'cookonline-tafid'); ?></p>
+                        </div>
+                        <label class="cook-meal-confirmation-check">
+                            <input type="checkbox" data-confirm-meal-order>
+                            <span><?php esc_html_e('I have reviewed my ingredient basket and delivery selection.', 'cookonline-tafid'); ?></span>
+                        </label>
+                        <p class="cook-meal-confirmation-status" data-order-confirmation-status><?php esc_html_e('Confirm your reviewed basket to enable submission.', 'cookonline-tafid'); ?></p>
+                    </section>
                 </div>
 
                 <aside class="cook-meal-summary">
@@ -133,7 +150,7 @@ $delivery_cities = cookonline_get_delivery_cities();
                     <p><?php esc_html_e('Estimated ingredient subtotal', 'cookonline-tafid'); ?></p>
                     <strong class="cook-meal-summary-total" data-meal-subtotal><?php echo esc_html(cookonline_tafid_ngn(0)); ?></strong>
                     <p class="cook-meal-validation notice-card notice-card--error" data-meal-validation hidden></p>
-                    <button class="button button-primary" type="button" data-process-meal-order><?php esc_html_e('Add ingredients to cart', 'cookonline-tafid'); ?></button>
+                    <button class="button button-primary" type="button" data-process-meal-order disabled><?php esc_html_e('Add ingredients to cart', 'cookonline-tafid'); ?></button>
                     <div class="cook-meal-success" data-meal-cart-success hidden>
                         <p><?php esc_html_e('Ingredients added to cart.', 'cookonline-tafid'); ?></p>
                         <a class="button button-secondary" href="<?php echo esc_url(cookonline_tafid_page_url('cart')); ?>"><?php esc_html_e('View cart', 'cookonline-tafid'); ?></a>

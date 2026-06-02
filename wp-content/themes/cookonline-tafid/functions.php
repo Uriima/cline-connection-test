@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.19');
+define('COOKONLINE_TAFID_VERSION', '1.0.20');
 
 add_filter('pre_get_document_title', function () {
     return 'Online Food Market';
@@ -355,6 +355,19 @@ function cookonline_get_serving_options() {
     return apply_filters('cookonline_serving_options', cookonline_get_meal_data_setting('serving_options', array(1, 2, 3, 4, 5, 6, 8, 10, 12)));
 }
 
+/**
+ * Describe the Phase 1 estimator used by the browser. A future CookOnline Core
+ * integration can filter this configuration and verify recipes with an AI
+ * service without coupling an external provider or secret to the theme.
+ */
+function cookonline_get_meal_estimator_config() {
+    return apply_filters('cookonline_meal_estimator_config', array(
+        'strategy' => 'admin-curated-serving-multiplier',
+        'label' => 'CookOnline serving estimate',
+        'version' => '1.0',
+    ));
+}
+
 function cookonline_meal_ingredient($key, $name, $group, $quantity, $unit, $price, $optional = false, $variant = '') {
     return compact('key', 'name', 'group', 'quantity', 'unit', 'price', 'optional', 'variant');
 }
@@ -461,7 +474,7 @@ function cookonline_get_meal_builder_config() {
         'seasoningOptions' => cookonline_get_seasoning_options(), 'leafOptions' => cookonline_get_leaf_options(),
         'oilOptions' => cookonline_get_oil_options(), 'meatOptions' => cookonline_get_meat_options(), 'fishOptions' => cookonline_get_fish_options(), 'ingredientCatalog' => cookonline_get_ingredient_catalog(), 'servingOptions' => cookonline_get_serving_options(),
         'deliveryCities' => cookonline_get_delivery_cities(), 'deliveryAreas' => cookonline_get_delivery_areas(), 'deliveryLandmarks' => cookonline_get_delivery_landmark_map(),
-        'deliveryPricing' => cookonline_get_delivery_rates(),
+        'deliveryPricing' => cookonline_get_delivery_rates(), 'estimator' => cookonline_get_meal_estimator_config(),
     );
 }
 

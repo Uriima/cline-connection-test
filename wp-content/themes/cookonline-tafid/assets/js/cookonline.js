@@ -435,6 +435,10 @@ function initCookMealBuilder() {
   const deliveryLandmark = builder.querySelector("[data-delivery-landmark]");
   const validation = builder.querySelector("[data-meal-validation]");
   const success = builder.querySelector("[data-meal-cart-success]");
+  const estimateCopy = builder.querySelector("[data-meal-estimate-copy]");
+  const confirmation = builder.querySelector("[data-confirm-meal-order]");
+  const confirmationStatus = builder.querySelector("[data-order-confirmation-status]");
+  const processOrder = builder.querySelector("[data-process-meal-order]");
   const subtotalTarget = builder.querySelector("[data-meal-subtotal]");
   const summaryTitle = builder.querySelector("[data-meal-summary-title]");
   const summaryServings = builder.querySelector("[data-meal-summary-servings]");
@@ -463,6 +467,7 @@ function initCookMealBuilder() {
     summaryCount.textContent = String(ingredients.length);
     summaryDelivery.textContent = selectedAreaLabel() || "Select area";
     summaryTitle.textContent = mealSubtype.value ? selectedSubtypeLabel() : mealType.value ? selectedMealTypeLabel() : "Select a meal to begin";
+    estimateCopy.textContent = mealSubtype.value ? `Site-generated estimate for ${servingCount.value || 1} adult serving${Number(servingCount.value || 1) === 1 ? "" : "s"}. Adjust quantities, remove suggestions, or add your own ingredients before confirming.` : "Select a meal type to generate a serving-based ingredient estimate.";
   };
 
   const renderIngredients = () => {
@@ -524,7 +529,8 @@ function initCookMealBuilder() {
     if (deliveryArea.value) setStep(5);
   };
 
-  const hideMessages = () => { validation.hidden = true; validation.textContent = ""; success.hidden = true; };
+  const resetConfirmation = () => { confirmation.checked = false; processOrder.disabled = true; confirmationStatus.textContent = "Confirm your reviewed basket to enable submission."; };
+  const hideMessages = (preserveConfirmation = false) => { validation.hidden = true; validation.textContent = ""; success.hidden = true; if (!preserveConfirmation) resetConfirmation(); };
 
   mealType.addEventListener("change", () => { hideMessages(); updateSubtypes(); });
   mealSubtype.addEventListener("change", () => { hideMessages(); populateIngredients(); });
@@ -551,6 +557,8 @@ function initCookMealBuilder() {
     const button = event.target.closest?.("[data-area-value]"); if (!button) return;
     deliveryArea.value = button.dataset.areaValue; deliveryAreaSearch.value = config.deliveryAreas[deliveryArea.value]; closeBuilderMenus(); hideMessages(); updateLandmarks();
   });
+
+  deliveryLandmark.addEventListener("change", () => { hideMessages(); renderSummary(); });
 
   customIngredientGrid.addEventListener("click", (event) => {
     const button = event.target.closest?.("[data-add-custom-ingredient]"); if (!button) return;
@@ -585,7 +593,11 @@ function initCookMealBuilder() {
     hideMessages(); renderIngredients();
   });
 
-  builder.querySelector("[data-process-meal-order]")?.addEventListener("click", () => {
+  confirmation.addEventListener("change", () => {
+    hideMessages(true); processOrder.disabled = !confirmation.checked; confirmationStatus.textContent = confirmation.checked ? "Basket confirmed. You can now submit your ingredients to cart." : "Confirm your reviewed basket to enable submission.";
+  });
+
+  processOrder.addEventListener("click", () => {
     let message = "";
     if (!mealType.value) message = "Please select a meal type.";
     else if (!mealSubtype.value) message = "Please select a meal subtype.";
@@ -593,6 +605,7 @@ function initCookMealBuilder() {
     else if (deliveryCity.value !== "port-harcourt") message = "Port Harcourt is currently the available delivery city.";
     else if (!deliveryArea.value) message = "Please select a Port Harcourt delivery area to estimate delivery cost.";
     else if (!ingredients.length) message = "Please keep at least one ingredient in your basket.";
+    else if (!confirmation.checked) message = "Please confirm your reviewed ingredient basket before submitting.";
     if (message) { validation.textContent = message; validation.hidden = false; success.hidden = true; return; }
     const prefix = `cook-your-meal-${mealType.value}-${mealSubtype.value}-`;
     const selectedItems = ingredients.map((item) => ({ key: `${prefix}${item.key}`, name: item.selectedVariant || item.name, unit: item.unit, price: Number(item.price || 0), quantity: Number(item.quantity || 1), category: item.group, source: "cook-your-meal", meal_type: mealType.value, meal_subtype: selectedSubtypeLabel(), servings: Number(servingCount.value), delivery_city: deliveryCity.value, delivery_area: deliveryArea.value, delivery_area_label: selectedAreaLabel(), landmark: deliveryLandmark.value, ingredient_group: item.group, description: item.description || "", photo_url: item.photo_url || "", selected_variants: item.selectedVariant || "", selected_variant: item.selectedVariant || "" }));
@@ -604,6 +617,7 @@ function initCookMealBuilder() {
   document.addEventListener("click", (event) => { if (!event.target.closest?.(".cook-meal-combobox")) closeBuilderMenus(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeBuilderMenus(); });
   renderCustomIngredients();
+  resetConfirmation();
   renderSummary();
 }
 function initHeaderInteractions() {
