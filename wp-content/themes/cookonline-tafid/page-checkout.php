@@ -55,6 +55,7 @@ $sign_in_url = cookonline_tafid_sign_in_url($redirect_to, 'checkout', cookonline
                         </div>
                     </form>
                 <?php endif; ?>
+
             </div>
         </div>
     </section>
