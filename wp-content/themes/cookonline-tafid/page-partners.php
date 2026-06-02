@@ -12,7 +12,7 @@ $partners = array(
         <div class="page-container">
             <div class="section-heading section-heading--compact">
                 <p class="eyebrow"><?php esc_html_e('PARTNERS', 'cookonline-tafid'); ?></p>
-                <h1><?php esc_html_e('Grow with CookOnline by Tafid', 'cookonline-tafid'); ?></h1>
+                <h1><?php esc_html_e('Grow with CookOnline', 'cookonline-tafid'); ?></h1>
             </div>
             <div class="card-grid card-grid--three">
                 <?php foreach ($partners as $partner) : ?>
