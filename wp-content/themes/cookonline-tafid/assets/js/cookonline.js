@@ -265,21 +265,25 @@ function renderCartPage() {
   }
 
   itemsTarget.innerHTML = cart
-    .map(
-      (item) => `
+    .map((item) => {
+      const quantity = Number(item.quantity || 0);
+      const price = Number(item.price || 0);
+      const metaPrefix = item.source === "cook-your-meal" ? `${item.ingredient_group || "Ingredient"} · ` : item.source ? `${item.source} · ` : "";
+      const meta = `${metaPrefix}${item.unit || ""}`;
+      return `
         <article class="cart-item">
-          <div>
-            <strong>${item.name}</strong>
-            <div class="product-card__unit">${item.source === "cook-your-meal" ? `${item.meal_subtype || "Cook your meal"} · ${item.ingredient_group || "Ingredient"} · ` : item.source ? `${item.source} · ` : ""}${item.unit || ""}</div>
+          <div class="cart-item__details">
+            <strong>${escapeMealBuilderHtml(item.name)}</strong>
+            <div class="product-card__unit">${escapeMealBuilderHtml(meta)}</div>
           </div>
-          <div class="quantity-stepper">
-            <button type="button" class="stepper-button" data-cart-remove="${item.key}">Remove</button>
+          <div class="cart-item__actions">
+            <button type="button" class="stepper-button" data-cart-remove="${escapeMealBuilderHtml(item.key)}">Remove</button>
           </div>
-          <div>${item.quantity} × ${formatMoney(item.price)}</div>
-          <strong>${formatMoney(item.quantity * item.price)}</strong>
+          <div class="cart-item__quantity">${quantity} × ${formatMoney(price)}</div>
+          <strong class="cart-item__total">${formatMoney(quantity * price)}</strong>
         </article>
-      `
-    )
+      `;
+    })
     .join("");
 }
 
