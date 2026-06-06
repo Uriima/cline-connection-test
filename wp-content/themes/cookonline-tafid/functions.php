@@ -5,7 +5,11 @@ if (!defined('ABSPATH')) {
 
 define('COOKONLINE_TAFID_VERSION', '1.0.24');
 
-add_filter('pre_get_document_title', function () {
+add_filter('pre_get_document_title', function ($title) {
+    if (is_admin()) {
+        return $title;
+    }
+
     return 'Online Food Market';
 });
 
@@ -108,6 +112,10 @@ function cookonline_tafid_page_registry() {
 }
 
 function cookonline_tafid_seed_pages() {
+    if (is_admin() && (!function_exists('wp_doing_ajax') || !wp_doing_ajax())) {
+        return;
+    }
+
     $option_key = 'cookonline_tafid_seed_version';
 
     if (get_option($option_key) === COOKONLINE_TAFID_VERSION) {
@@ -141,6 +149,10 @@ add_action('init', 'cookonline_tafid_seed_pages');
  */
 function cookonline_get_meal_data_setting($key, $default = array()) {
     $settings = get_option('cookonline_meal_data', array());
+    if (!is_array($settings)) {
+        return $default;
+    }
+
     return isset($settings[$key]) && '' !== $settings[$key] ? $settings[$key] : $default;
 }
 
@@ -264,7 +276,12 @@ function cookonline_render_meal_data_admin_page() {
     if (!current_user_can('manage_options')) {
         return;
     }
-    $settings = array_merge(cookonline_meal_data_admin_defaults(), get_option('cookonline_meal_data', array()));
+    $saved_settings = get_option('cookonline_meal_data', array());
+    if (!is_array($saved_settings)) {
+        $saved_settings = array();
+    }
+
+    $settings = array_merge(cookonline_meal_data_admin_defaults(), $saved_settings);
     $json_fields = array(
         'meal_types' => 'Meal types', 'meal_subtypes' => 'Meal subtypes by meal type', 'ingredient_templates' => 'Ingredient template overrides', 'ingredient_catalog' => 'Ingredient photo catalog',
         'serving_options' => 'Serving options', 'seasoning_options' => 'Seasoning variants', 'leaf_options' => 'Leaf variants', 'oil_options' => 'Oil variants', 'meat_options' => 'Meat variants', 'fish_options' => 'Fish variants', 'noodles_protein_options' => 'Noodles protein variants',
