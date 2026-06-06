@@ -56,6 +56,10 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
                     <span class="cook-header-chevron" aria-hidden="true"></span>
                 </a>
                 <div class="cook-header-dropdown cook-login-menu" id="cookLoginMenu" data-header-login-menu data-header-dropdown hidden>
+                    <div class="cook-header-dropdown-head">
+                        <p class="cook-header-dropdown-title"><?php esc_html_e('Your CookOnline account', 'cookonline-tafid'); ?></p>
+                        <button class="cook-header-dropdown-close" type="button" aria-label="<?php esc_attr_e('Close account menu', 'cookonline-tafid'); ?>" data-header-dropdown-close>&times;</button>
+                    </div>
                     <a class="cook-header-dropdown-item" href="<?php echo esc_url($sign_in_url); ?>">
                         <strong><?php esc_html_e('Sign in', 'cookonline-tafid'); ?></strong>
                         <span><?php esc_html_e('Access your cart, history, and saved plans.', 'cookonline-tafid'); ?></span>
@@ -73,20 +77,51 @@ $search_suggestions = array('Tomatoes', 'Pepper', 'Rice', 'Yam', 'Garri', 'Egusi
                     <span><?php esc_html_e('Choose location', 'cookonline-tafid'); ?></span>
                     <span class="cook-header-chevron" aria-hidden="true"></span>
                 </a>
-                <div class="cook-header-dropdown cook-location-menu" id="cookLocationMenu" data-header-location-menu data-header-dropdown hidden>
-                    <p class="cook-header-dropdown-title"><?php esc_html_e('Choose your shopping location', 'cookonline-tafid'); ?></p>
-                    <a class="cook-header-dropdown-item" href="<?php echo esc_url(add_query_arg('location', 'port-harcourt', $markets_url)); ?>">
-                        <strong><?php esc_html_e('Port Harcourt', 'cookonline-tafid'); ?></strong>
-                        <span class="cook-location-status cook-location-status--active"><?php esc_html_e('Active', 'cookonline-tafid'); ?></span>
+                <div class="cook-header-dropdown cook-location-menu cook-delivery-checker" id="cookLocationMenu" data-header-location-menu data-header-dropdown hidden>
+                    <div class="cook-header-dropdown-head cook-delivery-checker-head">
+                        <div>
+                            <p class="cook-header-dropdown-title"><?php esc_html_e('Check delivery', 'cookonline-tafid'); ?></p>
+                            <h2><?php esc_html_e('Check if we deliver to you', 'cookonline-tafid'); ?></h2>
+                            <span><?php esc_html_e('Choose an active CookOnline city or search your area.', 'cookonline-tafid'); ?></span>
+                        </div>
+                        <button class="cook-header-dropdown-close" type="button" aria-label="<?php esc_attr_e('Close location menu', 'cookonline-tafid'); ?>" data-header-dropdown-close>&times;</button>
+                    </div>
+
+                    <form class="cook-delivery-checker-form" method="get" action="<?php echo esc_url($markets_url); ?>">
+                        <label for="cookDeliverySearch"><?php esc_html_e('Enter your city or area', 'cookonline-tafid'); ?></label>
+                        <div class="cook-delivery-search-row">
+                            <input id="cookDeliverySearch" type="search" name="delivery_area" placeholder="<?php esc_attr_e('Enter Port Harcourt area', 'cookonline-tafid'); ?>">
+                            <button type="submit" aria-label="<?php esc_attr_e('Search delivery area', 'cookonline-tafid'); ?>"><svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg></button>
+                        </div>
+                    </form>
+
+                    <a class="cook-delivery-map-button" href="<?php echo esc_url(add_query_arg('location', 'port-harcourt', $markets_url)); ?>">
+                        <svg class="cook-header-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"></path><circle cx="12" cy="10" r="2"></circle></svg>
+                        <?php esc_html_e('View Port Harcourt markets', 'cookonline-tafid'); ?>
                     </a>
-                    <a class="cook-header-dropdown-item" href="<?php echo esc_url(add_query_arg('location', 'lagos', $markets_url)); ?>">
-                        <strong><?php esc_html_e('Lagos', 'cookonline-tafid'); ?></strong>
-                        <span class="cook-location-status"><?php esc_html_e('Coming soon', 'cookonline-tafid'); ?></span>
-                    </a>
-                    <a class="cook-header-dropdown-item" href="<?php echo esc_url(add_query_arg('location', 'abuja', $markets_url)); ?>">
-                        <strong><?php esc_html_e('Abuja', 'cookonline-tafid'); ?></strong>
-                        <span class="cook-location-status"><?php esc_html_e('Coming soon', 'cookonline-tafid'); ?></span>
-                    </a>
+
+                    <div class="cook-delivery-location-list" role="list" aria-label="<?php esc_attr_e('CookOnline delivery locations', 'cookonline-tafid'); ?>">
+                        <a class="cook-delivery-location-row is-active" role="listitem" href="<?php echo esc_url(add_query_arg('location', 'port-harcourt', $markets_url)); ?>">
+                            <span class="cook-delivery-location-pin" aria-hidden="true">⌖</span>
+                            <span><strong><?php esc_html_e('Port Harcourt', 'cookonline-tafid'); ?></strong><small><?php esc_html_e('Delivery active', 'cookonline-tafid'); ?></small></span>
+                            <span class="cook-delivery-location-arrow" aria-hidden="true">›</span>
+                        </a>
+                        <a class="cook-delivery-location-row is-coming-soon" role="listitem" href="<?php echo esc_url(add_query_arg('location', 'lagos', $markets_url)); ?>">
+                            <span class="cook-delivery-location-pin" aria-hidden="true">⌖</span>
+                            <span><strong><?php esc_html_e('Lagos', 'cookonline-tafid'); ?></strong><small><?php esc_html_e('Coming soon', 'cookonline-tafid'); ?></small></span>
+                            <span class="cook-delivery-location-arrow" aria-hidden="true">›</span>
+                        </a>
+                        <a class="cook-delivery-location-row is-coming-soon" role="listitem" href="<?php echo esc_url(add_query_arg('location', 'abuja', $markets_url)); ?>">
+                            <span class="cook-delivery-location-pin" aria-hidden="true">⌖</span>
+                            <span><strong><?php esc_html_e('Abuja', 'cookonline-tafid'); ?></strong><small><?php esc_html_e('Coming soon', 'cookonline-tafid'); ?></small></span>
+                            <span class="cook-delivery-location-arrow" aria-hidden="true">›</span>
+                        </a>
+                    </div>
+
+                    <div class="cook-delivery-checker-account">
+                        <p><?php esc_html_e('Sign in or register to save delivery details for faster checkout.', 'cookonline-tafid'); ?></p>
+                        <a href="<?php echo esc_url($sign_in_url); ?>"><?php esc_html_e('Sign in or register', 'cookonline-tafid'); ?></a>
+                    </div>
                     <a class="cook-header-dropdown-footer" href="<?php echo esc_url($markets_url); ?>"><?php esc_html_e('View all locations', 'cookonline-tafid'); ?></a>
                 </div>
             </div>

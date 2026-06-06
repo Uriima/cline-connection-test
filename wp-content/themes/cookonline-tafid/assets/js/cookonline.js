@@ -677,6 +677,13 @@ function initHeaderInteractions() {
     });
   });
 
+  document.querySelectorAll("[data-header-dropdown-close]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeMenus();
+      closeSuggestions();
+    });
+  });
+
   const openSuggestions = () => {
     if (!searchInput || !suggestions) {
       return;

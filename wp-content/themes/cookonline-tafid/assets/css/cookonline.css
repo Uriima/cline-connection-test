@@ -2403,3 +2403,298 @@ textarea {
     width: 100%;
   }
 }
+
+/* Premium header delivery checker polish with CookOnline-branded interaction. */
+.cook-site-header {
+  --cook-header-accent: var(--cook-orange);
+  --cook-header-ink: var(--cook-orange-ink);
+  position: sticky;
+  isolation: isolate;
+}
+
+.cook-search-input {
+  border-color: var(--cook-header-accent);
+}
+
+.cook-search-button {
+  border-left: 1px solid rgba(252, 74, 4, 0.18);
+  background: var(--cook-orange-soft);
+  color: var(--cook-header-ink);
+}
+
+.cook-header-control:not(.cook-cart-button) {
+  border-color: var(--cook-header-accent);
+  color: var(--cook-header-ink);
+}
+
+.cook-header-control:not(.cook-cart-button):hover,
+.cook-header-control:not(.cook-cart-button):focus-visible,
+.cook-header-control:not(.cook-cart-button)[aria-expanded='true'] {
+  border-color: var(--cook-header-accent);
+  background: var(--cook-orange-soft);
+  color: var(--cook-header-ink);
+  box-shadow: 0 0 0 4px rgba(252, 74, 4, 0.08);
+}
+
+.cook-header-dropdown-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cook-header-dropdown-close {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--cook-orange-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cook-header-ink);
+  cursor: pointer;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.cook-header-dropdown-close:hover,
+.cook-header-dropdown-close:focus-visible {
+  background: var(--cook-orange-soft);
+  border-color: var(--cook-orange);
+  outline: 0;
+}
+
+.cook-login-menu {
+  padding: 0.75rem;
+}
+
+.cook-login-menu .cook-header-dropdown-title {
+  padding: 0.45rem 0 0.2rem;
+}
+
+.cook-location-menu.cook-delivery-checker {
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1rem;
+  border-color: rgba(252, 74, 4, 0.22);
+}
+
+.cook-delivery-checker-head h2 {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--cook-text);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  line-height: 1.1;
+}
+
+.cook-delivery-checker-head span,
+.cook-delivery-checker-account p {
+  color: var(--cook-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.cook-delivery-checker-form {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0.7rem;
+}
+
+.cook-delivery-checker-form label {
+  color: var(--cook-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.cook-delivery-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.15rem;
+  overflow: hidden;
+  border: 2px solid var(--cook-orange);
+  border-radius: var(--cook-radius-md);
+  background: #fff;
+}
+
+.cook-delivery-search-row:focus-within {
+  box-shadow: 0 0 0 4px rgba(252, 74, 4, 0.12);
+}
+
+.cook-delivery-search-row input {
+  min-width: 0;
+  border: 0;
+  padding: 0.9rem 1rem;
+  outline: 0;
+}
+
+.cook-delivery-search-row button {
+  display: grid;
+  border: 0;
+  border-left: 1px solid rgba(252, 74, 4, 0.2);
+  background: var(--cook-orange-soft);
+  color: var(--cook-header-ink);
+  cursor: pointer;
+  place-items: center;
+}
+
+.cook-delivery-search-row button:hover,
+.cook-delivery-search-row button:focus-visible {
+  background: var(--cook-orange);
+  color: #fff;
+  outline: 0;
+}
+
+.cook-delivery-map-button,
+.cook-delivery-checker-account a {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(252, 74, 4, 0.18);
+  border-radius: var(--cook-radius-md);
+  background: var(--cook-orange-soft);
+  color: var(--cook-header-ink);
+  font-weight: 850;
+}
+
+.cook-delivery-map-button:hover,
+.cook-delivery-map-button:focus-visible,
+.cook-delivery-checker-account a:hover,
+.cook-delivery-checker-account a:focus-visible {
+  border-color: var(--cook-orange);
+  background: #fff7f2;
+  color: var(--cook-orange-dark);
+}
+
+.cook-delivery-location-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+
+.cook-delivery-location-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.9rem;
+  border: 1px solid var(--cook-border);
+  border-radius: var(--cook-radius-md);
+  background: #fff;
+}
+
+.cook-delivery-location-row:hover,
+.cook-delivery-location-row:focus-visible {
+  border-color: var(--cook-orange);
+  background: var(--cook-orange-soft);
+}
+
+.cook-delivery-location-row strong,
+.cook-delivery-location-row small {
+  display: block;
+}
+
+.cook-delivery-location-row strong {
+  color: var(--cook-text);
+  font-size: 1rem;
+}
+
+.cook-delivery-location-row small {
+  margin-top: 0.15rem;
+  color: var(--cook-muted);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.cook-delivery-location-row.is-active small,
+.cook-delivery-location-arrow,
+.cook-delivery-location-pin {
+  color: var(--cook-header-ink);
+}
+
+.cook-delivery-location-pin {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: var(--cook-orange-soft);
+  font-weight: 900;
+  place-items: center;
+}
+
+.cook-delivery-location-arrow {
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.cook-delivery-checker-account {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border-radius: var(--cook-radius-md);
+  background: #fffaf7;
+}
+
+.cook-delivery-checker-account p {
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .cook-site-header {
+    position: sticky;
+  }
+
+  .cook-header-dropdown-wrap {
+    position: static;
+  }
+
+  .cook-header-dropdown {
+    top: calc(100% - 1px);
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+    max-width: none;
+    max-height: min(70dvh, 560px);
+    overflow: auto;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .cook-location-menu.cook-delivery-checker,
+  .cook-login-menu {
+    width: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .cook-header-actions {
+    gap: 0.5rem;
+  }
+
+  .cook-header-control:not(.cook-cart-button) {
+    justify-content: center;
+    border-width: 2px;
+  }
+
+  .cook-header-dropdown {
+    right: 0.75rem;
+    left: 0.75rem;
+    max-height: calc(100dvh - 10rem);
+    padding: 0.9rem;
+  }
+
+  .cook-login-menu .cook-header-dropdown-item,
+  .cook-delivery-location-row {
+    min-height: 76px;
+    padding: 1rem;
+  }
+
+  .cook-delivery-checker-head h2 {
+    font-size: 1.45rem;
+  }
+
+  .cook-delivery-search-row {
+    grid-template-columns: minmax(0, 1fr) 3.35rem;
+  }
+}
