@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('COOKONLINE_TAFID_VERSION', '1.0.24');
+define('COOKONLINE_TAFID_VERSION', '1.0.25');
 
 add_filter('pre_get_document_title', function ($title) {
     if (is_admin()) {
@@ -28,6 +28,23 @@ add_action('after_switch_theme', function () {
         )
     );
 });
+
+function cookonline_tafid_is_normal_admin_request() {
+    if (!is_admin()) {
+        return false;
+    }
+
+    if ((function_exists('wp_doing_ajax') && wp_doing_ajax()) || (function_exists('wp_doing_cron') && wp_doing_cron())) {
+        return false;
+    }
+
+    global $pagenow;
+    return !in_array($pagenow, array('admin-ajax.php', 'admin-post.php'), true);
+}
+
+if (cookonline_tafid_is_normal_admin_request()) {
+    return;
+}
 
 function cookonline_tafid_asset_url($relative_path) {
     return trailingslashit(get_template_directory_uri()) . ltrim($relative_path, '/');
